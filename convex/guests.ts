@@ -167,6 +167,16 @@ export const submitRsvpPublic = mutation({
       throw new Error("Invalid RSVP token");
     }
 
+    // Check RSVP deadline
+    const couple = await ctx.db
+      .query("couples")
+      .withIndex("by_user_id", (q) => q.eq("userId", group.userId))
+      .first();
+    
+    if (couple?.rsvpDeadline && Date.now() > couple.rsvpDeadline) {
+      throw new Error("RSVP deadline has passed");
+    }
+
     const guestUpdates = [];
     
     for (const update of args.updates) {

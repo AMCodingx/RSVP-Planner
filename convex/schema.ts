@@ -61,6 +61,7 @@ export default defineSchema({
     partner2FirstName: v.string(),
     partner2LastName: v.string(),
     weddingDate: v.optional(v.number()),
+    rsvpDeadline: v.optional(v.number()),
     createdAt: v.number(),
     userId: v.optional(v.string()),
   })

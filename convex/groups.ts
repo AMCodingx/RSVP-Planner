@@ -251,6 +251,14 @@ export const getGroupWithGuestsPublic = query({
       .withIndex("by_group_id", (q) => q.eq("groupId", group._id))
       .collect();
 
+    // Get couple info for RSVP deadline
+    const couple = await ctx.db
+      .query("couples")
+      .withIndex("by_user_id", (q) => q.eq("userId", group.userId))
+      .first();
+
+    const isDeadlinePassed = couple?.rsvpDeadline ? Date.now() > couple.rsvpDeadline : false;
+
     return {
       group: {
         _id: group._id,
@@ -263,7 +271,12 @@ export const getGroupWithGuestsPublic = query({
         lastName: g.lastName,
         rsvpStatus: g.rsvpStatus,
         ageCategory: g.ageCategory,
+        dietaryRestrictions: g.dietaryRestrictions,
+        songRequest: g.songRequest,
+        messageToCouple: g.messageToCouple,
       })),
+      rsvpDeadline: couple?.rsvpDeadline,
+      isDeadlinePassed,
     };
   },
 });
@@ -287,10 +300,20 @@ export const verifyRsvpCode = query({
       .withIndex("by_group_id", (q) => q.eq("groupId", group._id))
       .collect();
 
+    // Get couple info for RSVP deadline
+    const couple = await ctx.db
+      .query("couples")
+      .withIndex("by_user_id", (q) => q.eq("userId", group.userId))
+      .first();
+
+    const isDeadlinePassed = couple?.rsvpDeadline ? Date.now() > couple.rsvpDeadline : false;
+
     return {
       token: group.rsvpToken,
       groupName: group.name,
       guestCount: guests.length,
+      rsvpDeadline: couple?.rsvpDeadline,
+      isDeadlinePassed,
     };
   },
 });

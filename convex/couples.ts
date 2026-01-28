@@ -56,6 +56,7 @@ export const create = mutation({
     partner2FirstName: v.string(),
     partner2LastName: v.string(),
     weddingDate: v.optional(v.number()),
+    rsvpDeadline: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx);
@@ -89,6 +90,7 @@ export const update = mutation({
     partner2FirstName: v.optional(v.string()),
     partner2LastName: v.optional(v.string()),
     weddingDate: v.optional(v.number()),
+    rsvpDeadline: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx);
@@ -134,5 +136,45 @@ export const getCount = query({
       .withIndex("by_user_id", (q) => q.eq("userId", userId))
       .collect();
     return couples.length;
+  },
+});
+
+// Public query for RSVP page - gets wedding info by group token
+export const getWeddingInfoPublic = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    const group = await ctx.db
+      .query("groups")
+      .withIndex("by_rsvp_token", (q) => q.eq("rsvpToken", args.token))
+      .first();
+    
+    if (!group) {
+      return null;
+    }
+
+    const couple = await ctx.db
+      .query("couples")
+      .withIndex("by_user_id", (q) => q.eq("userId", group.userId))
+      .first();
+    
+    const venue = await ctx.db
+      .query("venues")
+      .withIndex("by_user_id", (q) => q.eq("userId", group.userId))
+      .first();
+
+    return {
+      couple: couple ? {
+        partner1FirstName: couple.partner1FirstName,
+        partner1LastName: couple.partner1LastName,
+        partner2FirstName: couple.partner2FirstName,
+        partner2LastName: couple.partner2LastName,
+        weddingDate: couple.weddingDate,
+        rsvpDeadline: couple.rsvpDeadline,
+      } : null,
+      venue: venue ? {
+        name: venue.name,
+        ceremonyStartTime: venue.ceremonyStartTime,
+      } : null,
+    };
   },
 });
