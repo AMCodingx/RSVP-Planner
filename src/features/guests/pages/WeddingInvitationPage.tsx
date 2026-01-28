@@ -154,7 +154,7 @@ export function WeddingInvitationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-white to-rose-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-white to-rose-50">
       {/* Hero Section */}
       <HeroSection />
 
@@ -164,7 +164,7 @@ export function WeddingInvitationPage() {
       {/* RSVP Section */}
       <section className="py-16 px-4">
         <div className="max-w-2xl mx-auto">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-xl border border-stone-100 overflow-hidden">
             {/* RSVP Header */}
             <div className="bg-gradient-to-r from-rose-500 to-pink-600 p-6 text-center">
               <h2 className="text-2xl font-bold text-white mb-2">RSVP</h2>
@@ -231,7 +231,7 @@ function HeroSection() {
 
       <div className="max-w-3xl mx-auto">
         <div className="mb-6">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-rose-100 dark:bg-rose-900/30 rounded-full mb-4">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-rose-100 rounded-full mb-4">
             <Heart className="h-10 w-10 text-rose-500 fill-rose-500" />
           </div>
         </div>
@@ -240,11 +240,11 @@ function HeroSection() {
           Together with our families
         </p>
 
-        <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-4">
+        <h1 className="text-4xl md:text-6xl font-bold text-stone-700 mb-4">
           We're Getting Married!
         </h1>
 
-        <p className="text-xl text-gray-600 dark:text-gray-400">
+        <p className="text-xl text-stone-500">
           We would be honored by your presence
         </p>
       </div>
@@ -276,20 +276,20 @@ function DetailsSection() {
   ];
 
   return (
-    <section className="py-12 px-4 bg-white/50 dark:bg-gray-800/50">
+    <section className="py-12 px-4 bg-white/50">
       <div className="max-w-4xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {details.map((detail) => (
             <div
               key={detail.label}
-              className="text-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700"
+              className="text-center p-6 bg-white rounded-xl shadow-sm border border-stone-100"
             >
-              <div className="inline-flex items-center justify-center w-12 h-12 bg-rose-100 dark:bg-rose-900/30 rounded-full mb-4">
+              <div className="inline-flex items-center justify-center w-12 h-12 bg-rose-100 rounded-full mb-4">
                 <detail.icon className="h-6 w-6 text-rose-500" />
               </div>
               <p className="text-sm text-rose-500 font-medium mb-1">{detail.label}</p>
-              <p className="text-lg font-semibold text-gray-900 dark:text-white">{detail.value}</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{detail.subvalue}</p>
+              <p className="text-lg font-semibold text-stone-700">{detail.value}</p>
+              <p className="text-sm text-stone-400">{detail.subvalue}</p>
             </div>
           ))}
         </div>
@@ -323,14 +323,14 @@ function InvitationRsvpState({
   if (hasSavedCode && !showNewCode) {
     return (
       <div className="text-center space-y-4">
-        <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto">
-          <Check className="h-6 w-6 text-green-600 dark:text-green-400" />
+        <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+          <Check className="h-6 w-6 text-green-600" />
         </div>
         <div>
-          <p className="text-gray-900 dark:text-white font-medium">
+          <p className="text-stone-700 font-medium">
             Welcome back{savedGroupName ? `, ${savedGroupName}` : ''}!
           </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <p className="text-sm text-stone-400 mt-1">
             We have your RSVP code saved
           </p>
         </div>
@@ -343,13 +343,13 @@ function InvitationRsvpState({
           </button>
           <button
             onClick={() => setShowNewCode(true)}
-            className="w-full py-2 px-4 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+            className="w-full py-2 px-4 text-sm text-stone-400 hover:text-stone-700"
           >
             Use a different code
           </button>
           <button
             onClick={onClearSavedCode}
-            className="text-xs text-gray-400 hover:text-red-500"
+            className="text-xs text-stone-400 hover:text-red-500"
           >
             Clear saved code
           </button>
@@ -361,13 +361,13 @@ function InvitationRsvpState({
   return (
     <div className="space-y-4">
       <div className="text-center">
-        <p className="text-gray-600 dark:text-gray-400 mb-4">
+        <p className="text-stone-500 mb-4">
           Enter the RSVP code from your invitation card
         </p>
       </div>
 
       {error && (
-        <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400 text-sm text-center">
+        <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm text-center">
           {error}
         </div>
       )}
@@ -379,10 +379,10 @@ function InvitationRsvpState({
           onChange={onCodeChange}
           placeholder="XXXX-XXXX"
           className={cn(
-            'w-full px-4 py-4 text-center text-2xl font-mono font-bold tracking-wider border-2 rounded-xl bg-gray-50 dark:bg-gray-700 focus:outline-none transition-all uppercase',
+            'w-full px-4 py-4 text-center text-2xl font-mono font-bold tracking-wider border-2 rounded-xl bg-stone-50 focus:outline-none transition-all uppercase',
             error
               ? 'border-red-300 focus:border-red-500'
-              : 'border-gray-200 dark:border-gray-600 focus:border-rose-500 text-gray-900 dark:text-white'
+              : 'border-stone-200 focus:border-rose-500 text-stone-700'
           )}
         />
       </div>
@@ -394,13 +394,13 @@ function InvitationRsvpState({
           'w-full py-3 px-4 font-medium rounded-lg transition-all',
           rsvpCode.length >= 8
             ? 'bg-rose-500 hover:bg-rose-600 text-white'
-            : 'bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed'
+            : 'bg-stone-100 text-stone-400 cursor-not-allowed'
         )}
       >
         Find My Invitation
       </button>
 
-      <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+      <p className="text-center text-sm text-stone-400">
         Having trouble? Contact the couple directly
       </p>
     </div>
@@ -411,7 +411,7 @@ function VerifyingState() {
   return (
     <div className="text-center py-8">
       <Loader2 className="h-8 w-8 text-rose-500 animate-spin mx-auto mb-4" />
-      <p className="text-gray-600 dark:text-gray-400">Finding your invitation...</p>
+      <p className="text-stone-500">Finding your invitation...</p>
     </div>
   );
 }
@@ -512,16 +512,16 @@ function RsvpForm({
     return (
       <div className="text-center py-8">
         <Loader2 className="h-8 w-8 text-rose-500 animate-spin mx-auto mb-4" />
-        <p className="text-gray-600 dark:text-gray-400">Loading your group...</p>
+        <p className="text-stone-500">Loading your group...</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="text-center border-b border-gray-100 dark:border-gray-700 pb-4">
-        <p className="text-sm text-gray-500 dark:text-gray-400">Responding for</p>
-        <p className="text-xl font-semibold text-gray-900 dark:text-white">{groupName}</p>
+      <div className="text-center border-b border-stone-100 pb-4">
+        <p className="text-sm text-stone-400">Responding for</p>
+        <p className="text-xl font-semibold text-stone-700">{groupName}</p>
       </div>
 
       {/* Guest List */}
@@ -533,14 +533,14 @@ function RsvpForm({
           return (
             <div
               key={guest._id}
-              className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl space-y-3"
+              className="p-4 bg-stone-50 rounded-xl space-y-3"
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-semibold text-gray-900 dark:text-white">
+                  <p className="font-semibold text-stone-700">
                     {guest.firstName} {guest.lastName}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+                  <p className="text-xs text-stone-400 capitalize">
                     {guest.ageCategory}
                   </p>
                 </div>
@@ -551,7 +551,7 @@ function RsvpForm({
               </div>
 
               {update.status === 'confirmed' && guest.ageCategory === 'adult' && (
-                <div className="space-y-3 pt-3 border-t border-gray-200 dark:border-gray-600">
+                <div className="space-y-3 pt-3 border-t border-stone-200">
                   <div className="flex items-center gap-2">
                     <Utensils className="h-4 w-4 text-gray-400 flex-shrink-0" />
                     <input
@@ -559,7 +559,7 @@ function RsvpForm({
                       value={update.dietaryRestrictions}
                       onChange={(e) => updateGuest(guest._id, 'dietaryRestrictions', e.target.value)}
                       placeholder="Dietary restrictions (optional)"
-                      className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                      className="flex-1 px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
                     />
                   </div>
 
@@ -570,7 +570,7 @@ function RsvpForm({
                       value={update.songRequest}
                       onChange={(e) => updateGuest(guest._id, 'songRequest', e.target.value)}
                       placeholder="Song that gets you dancing (optional)"
-                      className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                      className="flex-1 px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
                     />
                   </div>
                 </div>
@@ -582,7 +582,7 @@ function RsvpForm({
 
       {/* Message to Couple */}
       <div className="space-y-2">
-        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label className="flex items-center gap-2 text-sm font-medium text-stone-700">
           <MessageCircle className="h-4 w-4" />
           Message to the couple (optional)
         </label>
@@ -591,12 +591,12 @@ function RsvpForm({
           onChange={(e) => guests[0] && updateGuest(guests[0]._id, 'messageToCouple', e.target.value)}
           placeholder="Share your well wishes..."
           rows={3}
-          className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none"
+          className="w-full px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none"
         />
       </div>
 
       {/* Newsletter */}
-      <div className="p-4 bg-rose-50 dark:bg-rose-900/20 rounded-xl space-y-3">
+      <div className="p-4 bg-rose-50 rounded-xl space-y-3">
         <label className="flex items-start gap-3 cursor-pointer">
           <input
             type="checkbox"
@@ -605,8 +605,8 @@ function RsvpForm({
             className="mt-0.5 w-4 h-4 text-rose-500 focus:ring-rose-500 rounded"
           />
           <div>
-            <p className="font-medium text-gray-900 dark:text-white">Keep me updated</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="font-medium text-stone-700">Keep me updated</p>
+            <p className="text-sm text-stone-500">
               Send me updates about the wedding schedule and details
             </p>
           </div>
@@ -614,13 +614,13 @@ function RsvpForm({
 
         {subscribeToNewsletter && (
           <div className="flex items-center gap-2 pl-7">
-            <Mail className="h-4 w-4 text-gray-400" />
+            <Mail className="h-4 w-4 text-stone-400" />
             <input
               type="email"
               value={newsletterEmail}
               onChange={(e) => setNewsletterEmail(e.target.value)}
               placeholder="your@email.com"
-              className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
+              className="flex-1 px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
             />
           </div>
         )}
@@ -630,7 +630,7 @@ function RsvpForm({
       <div className="flex flex-col sm:flex-row gap-3 pt-2">
         <button
           onClick={onCancel}
-          className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          className="px-4 py-2 text-stone-500 hover:bg-stone-50 rounded-lg transition-colors"
         >
           Cancel
         </button>
@@ -663,10 +663,10 @@ function StatusSelect({
       className={cn(
         'px-3 py-2 text-sm font-medium rounded-lg border-2 focus:outline-none focus:ring-2 focus:ring-rose-500',
         value === 'confirmed'
-          ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400'
+          ? 'bg-green-50 border-green-200 text-green-700'
           : value === 'declined'
-          ? 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-400'
-          : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400'
+          ? 'bg-stone-50 border-stone-200 text-stone-500'
+          : 'bg-amber-50 border-amber-200 text-amber-700'
       )}
     >
       <option value="pending">Pending</option>
@@ -679,21 +679,21 @@ function StatusSelect({
 function SuccessState({ onRsvpAgain }: { onRsvpAgain: () => void }) {
   return (
     <div className="text-center space-y-6 py-4">
-      <div className="w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto">
-        <Check className="h-8 w-8 text-green-600 dark:text-green-400" />
+      <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+        <Check className="h-8 w-8 text-green-600" />
       </div>
 
       <div>
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+        <h3 className="text-xl font-bold text-stone-700 mb-2">
           Thank You!
         </h3>
-        <p className="text-gray-600 dark:text-gray-400">
+        <p className="text-stone-500">
           Your response has been recorded. We can't wait to celebrate with you!
         </p>
       </div>
 
-      <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl">
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+      <div className="p-4 bg-stone-50 rounded-xl">
+        <p className="text-sm text-stone-500">
           Your RSVP code is saved. You can come back anytime to update your response.
         </p>
       </div>
@@ -711,7 +711,7 @@ function SuccessState({ onRsvpAgain }: { onRsvpAgain: () => void }) {
 // Footer Section
 function FooterSection() {
   return (
-    <footer className="py-8 px-4 text-center text-gray-500 dark:text-gray-400 text-sm">
+    <footer className="py-8 px-4 text-center text-stone-400 text-sm">
       <p>Made with ❤️ for our special day</p>
     </footer>
   );

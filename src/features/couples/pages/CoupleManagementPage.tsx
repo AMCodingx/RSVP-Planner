@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, User, Calendar, MapPin, Edit2, Save, X, Users, AlertCircle, ChevronRight, Sparkles } from 'lucide-react';
+import { Heart, User, Calendar, MapPin, Edit2, Save, X, Users, AlertCircle, ChevronRight, Sparkles, Gem, Flower2 } from 'lucide-react';
 import { useCurrentUser, useCurrentCouple } from '../../auth';
 import { useCouples } from '../hooks/useCouples';
 import { cn } from '../../../shared/lib/utils';
@@ -72,27 +72,33 @@ export function CoupleManagementPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6">
+      <div className="page-container">
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-rose-500" />
+          <div className="relative w-12 h-12">
+            <div className="absolute inset-0 rounded-full border-2 border-stone-200" />
+            <div className="absolute inset-0 rounded-full border-t-2 border-rose-400 animate-spin" />
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="page-container">
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-rose-50 dark:bg-rose-900/20 rounded-lg">
-            <Heart className="h-5 w-5 text-rose-500" />
+      <div className="mb-8">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center"
+            style={{
+              background: 'linear-gradient(135deg, rgb(200 130 130) 0%, rgb(180 100 100) 100%)',
+              boxShadow: '0 8px 25px rgb(200 130 130 / 0.35)'
+            }}>
+            <Heart className="h-7 w-7 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-gray-900 dark:text-white">
-              The Happy Couple
-            </h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            <h1 className="text-3xl font-bold gradient-text-romantic">The Happy Couple</h1>
+            <p className="text-sm text-stone-500 mt-1 flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-amber-400" />
               Manage your wedding details and partner information
             </p>
           </div>
@@ -101,271 +107,340 @@ export function CoupleManagementPage() {
 
       {/* Content */}
       {couple ? (
-        <div className="space-y-6">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Partners Card */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                  <Users className="h-4 w-4 text-rose-500" />
-                  Partners
-                </h2>
-                <span className="text-xs text-gray-400">Names cannot be changed</span>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Partner 1 */}
-                <div className="p-4 bg-gradient-to-br from-rose-50 to-pink-50 dark:from-rose-900/20 dark:to-pink-900/10 rounded-xl border border-rose-100 dark:border-rose-800">
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="w-10 h-10 rounded-full bg-rose-200 dark:bg-rose-800 flex items-center justify-center">
-                      <User className="h-5 w-5 text-rose-600 dark:text-rose-400" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">Partner 1</p>
-                      <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                        {couple.partner1FirstName} {couple.partner1LastName}
-                      </p>
-                    </div>
+          <div className="xl:col-span-2 romantic-card p-6 sm:p-8">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-semibold text-stone-700 flex items-center gap-2" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
+                <Users className="h-5 w-5 text-rose-400" />
+                Partners
+              </h2>
+              <span className="text-xs text-stone-400 bg-stone-100 px-3 py-1 rounded-full">Names cannot be changed</span>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Partner 1 */}
+              <div className="p-6 rounded-2xl relative overflow-hidden"
+                style={{
+                  background: 'linear-gradient(135deg, rgb(252 235 235) 0%, rgb(245 225 225) 100%)',
+                  border: '1px solid rgb(235 210 210)'
+                }}>
+                <div className="absolute top-4 right-4">
+                  <Flower2 className="h-5 w-5 text-rose-300" />
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl flex items-center justify-center"
+                    style={{
+                      background: 'linear-gradient(135deg, rgb(200 150 150) 0%, rgb(180 120 120) 100%)',
+                      boxShadow: '0 4px 15px rgb(200 150 150 / 0.3)'
+                    }}>
+                    <User className="h-7 w-7 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-rose-600 font-medium uppercase tracking-wider">Partner 1</p>
+                    <p className="text-xl font-bold text-stone-700 mt-0.5">
+                      {couple.partner1FirstName} {couple.partner1LastName}
+                    </p>
                   </div>
                 </div>
+              </div>
 
-                {/* Partner 2 */}
-                <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/10 rounded-xl border border-blue-100 dark:border-blue-800">
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="w-10 h-10 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center">
-                      <User className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">Partner 2</p>
-                      <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                        {couple.partner2FirstName} {couple.partner2LastName}
-                      </p>
-                    </div>
+              {/* Partner 2 */}
+              <div className="p-6 rounded-2xl relative overflow-hidden"
+                style={{
+                  background: 'linear-gradient(135deg, rgb(235 240 250) 0%, rgb(225 230 245) 100%)',
+                  border: '1px solid rgb(210 215 235)'
+                }}>
+                <div className="absolute top-4 right-4">
+                  <Flower2 className="h-5 w-5 text-blue-300" />
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl flex items-center justify-center"
+                    style={{
+                      background: 'linear-gradient(135deg, rgb(150 160 200) 0%, rgb(130 140 180) 100%)',
+                      boxShadow: '0 4px 15px rgb(150 160 200 / 0.3)'
+                    }}>
+                    <User className="h-7 w-7 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-blue-600 font-medium uppercase tracking-wider">Partner 2</p>
+                    <p className="text-xl font-bold text-stone-700 mt-0.5">
+                      {couple.partner2FirstName} {couple.partner2LastName}
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
+
+            {/* Decorative divider */}
+            <div className="floral-divider my-8 text-rose-300">
+              <Heart className="h-4 w-4" />
+            </div>
+
+            {/* Days until wedding */}
+            {couple?.weddingDate && (
+              <div className="p-6 rounded-2xl text-center"
+                style={{
+                  background: 'linear-gradient(135deg, rgb(252 245 235) 0%, rgb(245 235 220) 100%)',
+                  border: '1px solid rgb(235 220 200)'
+                }}>
+                <div className="flex items-center justify-center gap-4">
+                  <div className="text-5xl font-bold text-amber-600">
+                    {Math.max(0, Math.ceil((couple.weddingDate - Date.now()) / (1000 * 60 * 60 * 24)))}
+                  </div>
+                  <div className="text-left">
+                    <div className="text-sm text-stone-600 font-medium">days until</div>
+                    <div className="text-lg text-stone-700 font-semibold">your wedding</div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Wedding Details Card */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-rose-500" />
-                  Wedding Details
-                </h2>
-                {!isEditing && (
-                  <button
-                    onClick={() => setIsEditing(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                  >
-                    <Edit2 className="h-3.5 w-3.5" />
-                    Edit
-                  </button>
+          <div className="romantic-card p-6 sm:p-8">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-semibold text-stone-700 flex items-center gap-2" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
+                <Calendar className="h-5 w-5 text-rose-400" />
+                Wedding Details
+              </h2>
+              {!isEditing && (
+                <button
+                  onClick={() => setIsEditing(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-stone-600 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-colors"
+                >
+                  <Edit2 className="h-3.5 w-3.5" />
+                  Edit
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-6">
+              {/* Wedding Date */}
+              <div>
+                <label className="block text-sm font-medium text-stone-600 mb-2">
+                  Wedding Date
+                </label>
+                {isEditing ? (
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <input
+                      type="date"
+                      value={weddingDate}
+                      onChange={(e) => setWeddingDate(e.target.value)}
+                      className="input-romantic"
+                    />
+                    <button
+                      onClick={handleSave}
+                      className="btn-romantic btn-primary-romantic"
+                    >
+                      <Save className="h-4 w-4" />
+                      Save
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsEditing(false);
+                        setWeddingDate(couple?.weddingDate ? new Date(couple.weddingDate).toISOString().split('T')[0] : '');
+                      }}
+                      className="p-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-lg transition-colors"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3 p-4 rounded-xl bg-stone-50/50">
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center"
+                      style={{
+                        background: 'linear-gradient(135deg, rgb(245 235 220) 0%, rgb(240 225 205) 100%)',
+                        border: '1px solid rgb(230 215 195)'
+                      }}>
+                      <Sparkles className="h-6 w-6 text-amber-500" />
+                    </div>
+                    <p className={cn(
+                      'text-stone-700 font-medium text-lg',
+                      !couple?.weddingDate && 'text-stone-400 italic font-normal'
+                    )}>
+                      {couple?.weddingDate
+                        ? new Date(couple.weddingDate).toLocaleDateString('en-US', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          })
+                        : 'Not set yet'}
+                    </p>
+                  </div>
                 )}
               </div>
 
-              <div className="space-y-6">
-                {/* Wedding Date */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Wedding Date
-                  </label>
-                  {isEditing ? (
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="date"
-                        value={weddingDate}
-                        onChange={(e) => setWeddingDate(e.target.value)}
-                        className="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
-                      />
-                      <button
-                        onClick={handleSave}
-                        className="flex items-center gap-1.5 px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded-lg transition-colors"
-                      >
-                        <Save className="h-4 w-4" />
-                        Save
-                      </button>
-                      <button
-                        onClick={() => {
-                          setIsEditing(false);
-                          setWeddingDate(couple?.weddingDate ? new Date(couple.weddingDate).toISOString().split('T')[0] : '');
-                        }}
-                        className="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-rose-50 dark:bg-rose-900/20 rounded-lg">
-                        <Sparkles className="h-5 w-5 text-rose-500" />
-                      </div>
-                      <p className={cn(
-                        'text-gray-900 dark:text-white font-medium',
-                        !couple?.weddingDate && 'text-gray-400 italic font-normal'
-                      )}>
-                        {couple?.weddingDate
-                          ? new Date(couple.weddingDate).toLocaleDateString('en-US', {
-                              weekday: 'long',
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric',
-                            })
-                          : 'Not set yet'}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Days until wedding */}
-                {couple?.weddingDate && (
-                  <div className="p-4 bg-rose-50 dark:bg-rose-900/10 rounded-xl">
-                    <div className="flex items-center gap-3">
-                      <div className="text-3xl font-bold text-rose-600 dark:text-rose-400">
-                        {Math.max(0, Math.ceil((couple.weddingDate - Date.now()) / (1000 * 60 * 60 * 24)))}
-                      </div>
-                      <div className="text-sm text-rose-700 dark:text-rose-300">
-                        days until<br />your wedding
-                      </div>
-                    </div>
+              {/* Venue Link */}
+              <div>
+                <label className="block text-sm font-medium text-stone-600 mb-2">
+                  Venue
+                </label>
+                <a 
+                  href="/venue"
+                  className="flex items-center gap-3 p-4 rounded-xl transition-all group"
+                  style={{
+                    background: 'linear-gradient(145deg, rgb(252 248 243) 0%, rgb(245 240 235) 100%)',
+                    border: '1px solid rgb(230 220 210)',
+                    boxShadow: '3px 3px 8px rgb(220 210 200 / 0.2), -3px -3px 8px rgb(255 255 255 / 0.5)'
+                  }}
+                >
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white">
+                    <MapPin className="h-5 w-5 text-stone-400 group-hover:text-rose-400 transition-colors" />
                   </div>
-                )}
-
-                {/* Venue Link */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Venue
-                  </label>
-                  <a 
-                    href="/venue"
-                    className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group"
-                  >
-                    <div className="p-2 bg-white dark:bg-gray-600 rounded-lg shadow-sm">
-                      <MapPin className="h-4 w-4 text-gray-500 group-hover:text-rose-500 transition-colors" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900 dark:text-white">
-                        Manage Venues
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        Add or edit your wedding venues
-                      </p>
-                    </div>
-                    <ChevronRight className="h-4 w-4 text-gray-400" />
-                  </a>
-                </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-stone-700">
+                      Manage Venues
+                    </p>
+                    <p className="text-xs text-stone-400">
+                      Add or edit your wedding venues
+                    </p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-stone-400 group-hover:text-rose-400 group-hover:translate-x-1 transition-all" />
+                </a>
               </div>
             </div>
           </div>
         </div>
       ) : isCreating ? (
         /* Create Couple Form */
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-          <div className="p-6">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Create Couple Profile
-            </h2>
-            
-            {error && (
-              <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-center gap-2 text-red-600 dark:text-red-400 text-sm">
-                <AlertCircle className="h-4 w-4" />
-                {error}
-              </div>
-            )}
+        <div className="romantic-card p-6 sm:p-8 max-w-3xl mx-auto">
+          <h2 className="text-2xl font-bold text-stone-700 mb-6" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
+            Create Couple Profile
+          </h2>
+          
+          {error && (
+            <div className="mb-6 p-4 rounded-xl flex items-center gap-3 text-sm"
+              style={{
+                background: 'linear-gradient(135deg, rgb(252 235 235) 0%, rgb(245 225 225) 100%)',
+                border: '1px solid rgb(235 200 200)'
+              }}>
+              <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0" />
+              <span className="text-red-700">{error}</span>
+            </div>
+          )}
 
-            <div className="space-y-4">
-              {/* Partner 1 */}
-              <div className="p-4 bg-rose-50 dark:bg-rose-900/10 rounded-xl space-y-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-rose-600 dark:text-rose-400">Partner 1</p>
-                  <button
-                    onClick={prefillFromUser}
-                    className="text-xs text-rose-600 hover:text-rose-700 hover:underline"
-                  >
-                    Prefill from my account
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    value={partner1FirstName}
-                    onChange={(e) => setPartner1FirstName(e.target.value)}
-                    placeholder="First Name"
-                    className="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
-                  />
-                  <input
-                    type="text"
-                    value={partner1LastName}
-                    onChange={(e) => setPartner1LastName(e.target.value)}
-                    placeholder="Last Name"
-                    className="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
-                  />
-                </div>
-              </div>
-
-              {/* Partner 2 */}
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/10 rounded-xl space-y-3">
-                <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Partner 2</p>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    value={partner2FirstName}
-                    onChange={(e) => setPartner2FirstName(e.target.value)}
-                    placeholder="First Name"
-                    className="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
-                  />
-                  <input
-                    type="text"
-                    value={partner2LastName}
-                    onChange={(e) => setPartner2LastName(e.target.value)}
-                    placeholder="Last Name"
-                    className="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
-                  />
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+          <div className="space-y-6">
+            {/* Partner 1 */}
+            <div className="p-6 rounded-2xl"
+              style={{
+                background: 'linear-gradient(135deg, rgb(252 240 240) 0%, rgb(245 230 230) 100%)',
+                border: '1px solid rgb(235 215 215)'
+              }}>
+              <div className="flex items-center justify-between mb-4">
+                <p className="text-sm font-semibold text-rose-700 uppercase tracking-wider flex items-center gap-2">
+                  <Heart className="h-4 w-4" />
+                  Partner 1
+                </p>
                 <button
-                  onClick={() => {
-                    setIsCreating(false);
-                    setError('');
-                    setPartner1FirstName('');
-                    setPartner1LastName('');
-                    setPartner2FirstName('');
-                    setPartner2LastName('');
-                  }}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                  onClick={prefillFromUser}
+                  className="text-xs text-rose-600 hover:text-rose-700 hover:underline"
                 >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleCreateCouple}
-                  className="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white font-medium rounded-lg transition-colors"
-                >
-                  Create Profile
+                  Prefill from my account
                 </button>
               </div>
+              <div className="grid grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  value={partner1FirstName}
+                  onChange={(e) => setPartner1FirstName(e.target.value)}
+                  placeholder="First Name"
+                  className="input-romantic"
+                />
+                <input
+                  type="text"
+                  value={partner1LastName}
+                  onChange={(e) => setPartner1LastName(e.target.value)}
+                  placeholder="Last Name"
+                  className="input-romantic"
+                />
+              </div>
+            </div>
+
+            {/* Partner 2 */}
+            <div className="p-6 rounded-2xl"
+              style={{
+                background: 'linear-gradient(135deg, rgb(240 243 252) 0%, rgb(230 235 245) 100%)',
+                border: '1px solid rgb(215 220 235)'
+              }}>
+              <p className="text-sm font-semibold text-blue-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <Heart className="h-4 w-4" />
+                Partner 2
+              </p>
+              <div className="grid grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  value={partner2FirstName}
+                  onChange={(e) => setPartner2FirstName(e.target.value)}
+                  placeholder="First Name"
+                  className="input-romantic"
+                />
+                <input
+                  type="text"
+                  value={partner2LastName}
+                  onChange={(e) => setPartner2LastName(e.target.value)}
+                  placeholder="Last Name"
+                  className="input-romantic"
+                />
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-stone-200/50">
+              <button
+                onClick={() => {
+                  setIsCreating(false);
+                  setError('');
+                  setPartner1FirstName('');
+                  setPartner1LastName('');
+                  setPartner2FirstName('');
+                  setPartner2LastName('');
+                }}
+                className="btn-romantic btn-secondary-romantic"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleCreateCouple}
+                className="btn-romantic btn-primary-romantic"
+              >
+                Create Profile
+              </button>
             </div>
           </div>
         </div>
       ) : (
         /* Empty State */
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-12 text-center">
-          <div className="w-16 h-16 bg-rose-100 dark:bg-rose-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Users className="h-8 w-8 text-rose-500" />
+        <div className="romantic-card p-8 sm:p-12 text-center max-w-2xl mx-auto">
+          {/* Decorative illustration */}
+          <div className="relative w-32 h-32 mx-auto mb-8">
+            <div className="absolute inset-0 rounded-full opacity-10"
+              style={{
+                background: 'radial-gradient(circle, rgb(200 150 130) 0%, transparent 70%)'
+              }} />
+            <div className="absolute inset-3 rounded-full opacity-20"
+              style={{
+                background: 'radial-gradient(circle, rgb(200 130 130) 0%, transparent 70%)'
+              }} />
+            <div className="absolute inset-6 rounded-full flex items-center justify-center"
+              style={{
+                background: 'linear-gradient(145deg, rgb(252 248 243) 0%, rgb(245 240 235) 100%)',
+                boxShadow: 'inset 3px 3px 8px rgb(220 210 200 / 0.4), inset -3px -3px 8px rgb(255 255 255 / 0.8)'
+              }}>
+              <Gem className="h-10 w-10 text-rose-400" />
+            </div>
           </div>
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-            No couple profile yet
+
+          <h2 className="text-2xl sm:text-3xl font-bold text-stone-700 mb-3" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
+            No Couple Profile Yet
           </h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto">
-            Set up both partners to get started with your wedding planning
+          <p className="text-stone-500 mb-8 max-w-md mx-auto leading-relaxed">
+            Set up both partners to get started with your wedding planning journey
           </p>
           <button
             onClick={() => setIsCreating(true)}
-            className="px-6 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-medium rounded-lg transition-all shadow-sm"
+            className="btn-romantic btn-primary-romantic"
           >
             Create Couple Profile
           </button>
@@ -374,5 +449,3 @@ export function CoupleManagementPage() {
     </div>
   );
 }
-
-

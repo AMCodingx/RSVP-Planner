@@ -10,19 +10,28 @@ interface StatCardProps {
 
 const variantStyles = {
   success: {
-    bg: 'bg-green-500',
-    border: 'border-green-100 dark:border-green-900/30',
-    light: 'bg-green-100 dark:bg-green-900/20',
+    gradient: 'from-emerald-100 via-green-50 to-emerald-50',
+    iconBg: 'from-emerald-400 to-green-500',
+    iconColor: 'text-white',
+    accent: 'bg-emerald-400',
+    text: 'text-emerald-700',
+    glow: 'shadow-emerald-200',
   },
   warning: {
-    bg: 'bg-amber-500',
-    border: 'border-amber-100 dark:border-amber-900/30',
-    light: 'bg-amber-100 dark:bg-amber-900/20',
+    gradient: 'from-amber-100 via-yellow-50 to-amber-50',
+    iconBg: 'from-amber-400 to-orange-400',
+    iconColor: 'text-white',
+    accent: 'bg-amber-400',
+    text: 'text-amber-700',
+    glow: 'shadow-amber-200',
   },
   error: {
-    bg: 'bg-red-500',
-    border: 'border-red-100 dark:border-red-900/30',
-    light: 'bg-red-100 dark:bg-red-900/20',
+    gradient: 'from-rose-100 via-pink-50 to-rose-50',
+    iconBg: 'from-rose-400 to-pink-500',
+    iconColor: 'text-white',
+    accent: 'bg-rose-400',
+    text: 'text-rose-700',
+    glow: 'shadow-rose-200',
   },
 };
 
@@ -30,22 +39,35 @@ export function StatCard({ title, value, subtitle, icon: Icon, variant }: StatCa
   const styles = variantStyles[variant];
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-shadow p-5 border border-gray-100 dark:border-gray-700">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className={cn('p-2.5 rounded-lg', styles.bg)}>
-            <Icon className="h-5 w-5 text-white" />
+    <div className="stat-card-romantic group">
+      {/* Top gradient line */}
+      <div className={cn("absolute top-0 left-0 right-0 h-1 bg-gradient-to-r", styles.iconBg)} />
+      
+      <div className="flex items-start justify-between">
+        <div className="flex items-center gap-4">
+          <div className={cn(
+            "w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0",
+            "bg-gradient-to-br shadow-lg transition-transform duration-300 group-hover:scale-105",
+            styles.iconBg,
+            styles.glow
+          )}
+          style={{ boxShadow: `0 8px 25px rgb(var(--shadow-color) / 0.3)` }}>
+            <Icon className={cn("h-7 w-7", styles.iconColor)} />
           </div>
           <div>
-            <div className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+            <div className="text-xs font-medium text-stone-500 uppercase tracking-wider">
               {title}
             </div>
-            <div className="text-2xl font-bold text-gray-900 dark:text-white mt-0.5">{value}</div>
+            <div className="text-3xl font-bold text-stone-700 mt-1">{value}</div>
           </div>
         </div>
       </div>
-      <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
-        <div className="text-xs text-gray-600 dark:text-gray-300">{subtitle}</div>
+      
+      <div className="mt-5 pt-4 border-t border-stone-200/60">
+        <div className="text-sm text-stone-500 flex items-center gap-2">
+          <span className={cn("w-1.5 h-1.5 rounded-full", styles.accent)} />
+          {subtitle}
+        </div>
       </div>
     </div>
   );

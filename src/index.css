@@ -1,54 +1,73 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap');
 
 @layer base {
   :root {
-    /* Light theme colors */
-    --background: 255 255 255;
-    --foreground: 15 23 42;
-    --card: 255 255 255;
-    --card-foreground: 15 23 42;
-    --popover: 255 255 255;
-    --popover-foreground: 15 23 42;
-    --primary: 225 29 72;
+    /* Romantic Warm Color Palette - Light Theme Only */
+    /* Background - Creamy warm off-white */
+    --background: 252 248 243;
+    --foreground: 60 40 40;
+    
+    /* Card - Soft warm white with subtle cream */
+    --card: 255 253 250;
+    --card-foreground: 60 40 40;
+    
+    /* Popover - Same as card */
+    --popover: 255 253 250;
+    --popover-foreground: 60 40 40;
+    
+    /* Primary - Warm dusty rose/coral */
+    --primary: 200 110 110;
     --primary-foreground: 255 255 255;
-    --secondary: 248 250 252;
-    --secondary-foreground: 51 65 85;
-    --muted: 248 250 252;
-    --muted-foreground: 100 116 139;
-    --accent: 248 250 252;
-    --accent-foreground: 51 65 85;
-    --destructive: 239 68 68;
+    
+    /* Secondary - Soft sage green */
+    --secondary: 230 240 230;
+    --secondary-foreground: 60 80 60;
+    
+    /* Muted - Warm beige */
+    --muted: 245 240 235;
+    --muted-foreground: 120 100 90;
+    
+    /* Accent - Champagne gold */
+    --accent: 245 235 220;
+    --accent-foreground: 140 110 70;
+    
+    /* Destructive - Soft terracotta */
+    --destructive: 200 100 90;
     --destructive-foreground: 255 255 255;
-    --border: 226 232 240;
-    --input: 226 232 240;
-    --ring: 225 29 72;
-    --radius: 0.75rem;
-    --shadow: 0 2px 4px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
-    --shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.06);
-    --shadow-lg: 0 10px 20px -5px rgb(0 0 0 / 0.1), 0 4px 8px -4px rgb(0 0 0 / 0.06);
-  }
-
-  .dark {
-    /* Dark theme colors */
-    --background: 2 6 23;
-    --foreground: 248 250 252;
-    --card: 15 23 42;
-    --card-foreground: 248 250 252;
-    --popover: 15 23 42;
-    --popover-foreground: 248 250 252;
-    --primary: 244 63 94;
-    --primary-foreground: 255 255 255;
-    --secondary: 30 41 59;
-    --secondary-foreground: 203 213 225;
-    --muted: 30 41 59;
-    --muted-foreground: 148 163 184;
-    --accent: 30 41 59;
-    --accent-foreground: 203 213 225;
-    --destructive: 239 68 68;
-    --destructive-foreground: 255 255 255;
-    --border: 51 65 85;
-    --input: 51 65 85;
-    --ring: 244 63 94;
+    
+    /* Border - Warm light beige */
+    --border: 235 225 215;
+    --input: 235 225 215;
+    --ring: 200 150 130;
+    
+    /* Success - Soft sage */
+    --success: 140 180 140;
+    --success-foreground: 40 70 40;
+    
+    /* Warning - Soft amber */
+    --warning: 230 190 130;
+    --warning-foreground: 120 80 30;
+    
+    /* Error - Soft rose */
+    --error: 210 130 130;
+    --error-foreground: 255 255 255;
+    
+    --radius: 1.25rem;
+    
+    /* Neumorphism Shadows */
+    --shadow-soft: 
+      8px 8px 16px rgb(220 210 200 / 0.4),
+      -8px -8px 16px rgb(255 255 255 / 0.8);
+    --shadow-pressed: 
+      inset 4px 4px 8px rgb(220 210 200 / 0.4),
+      inset -4px -4px 8px rgb(255 255 255 / 0.8);
+    --shadow-card: 
+      0 4px 20px rgb(180 160 140 / 0.15),
+      0 8px 40px rgb(180 160 140 / 0.1);
+    --shadow-glow: 
+      0 0 20px rgb(200 150 130 / 0.2),
+      0 0 40px rgb(200 150 130 / 0.1);
   }
 
   * {
@@ -56,39 +75,52 @@
     border-color: rgb(var(--border));
   }
   
+  html {
+    background-color: rgb(252 248 243);
+  }
+  
   body {
     font-feature-settings: "rlig" 1, "calt" 1;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     line-height: 1.6;
     font-weight: 400;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: rgb(var(--background));
+    background: linear-gradient(135deg, 
+      rgb(252 248 243) 0%, 
+      rgb(255 250 245) 50%, 
+      rgb(250 245 238) 100%);
+    background-attachment: fixed;
     color: rgb(var(--foreground));
+    min-height: 100vh;
   }
 
+  /* Elegant Headings - Old School Serif Style */
   h1, h2, h3, h4, h5, h6 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
     font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.025em;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    color: rgb(80 50 50);
   }
 
   h1 {
-    font-size: 2.25rem;
+    font-size: 2.5rem;
+    font-weight: 700;
   }
 
   h2 {
-    font-size: 1.875rem;
+    font-size: 2rem;
   }
 
   h3 {
-    font-size: 1.5rem;
+    font-size: 1.625rem;
   }
 
   h4 {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
   }
 
   h5 {
@@ -101,171 +133,389 @@
 }
 
 @layer components {
-  /* Card component */
-  .card {
+  /* Neumorphic Card */
+  .romantic-card {
+    background: linear-gradient(145deg, 
+      rgb(255 253 250) 0%, 
+      rgb(252 248 243) 100%);
     border-radius: var(--radius);
-    background-color: rgb(var(--card));
-    color: rgb(var(--card-foreground));
-    box-shadow: var(--shadow-md);
-    border: none;
+    border: 1px solid rgb(240 230 220);
+    box-shadow: var(--shadow-card);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .card-header {
-    padding: 1.5rem 1.5rem 0;
+  .romantic-card:hover {
+    box-shadow: 
+      0 8px 30px rgb(180 160 140 / 0.2),
+      0 12px 50px rgb(180 160 140 / 0.12);
+    transform: translateY(-2px);
   }
 
-  .card-content {
-    padding: 1.5rem;
+  /* Soft Neumorphic Card - For Inner Elements */
+  .soft-card {
+    background: rgb(252 248 243);
+    border-radius: calc(var(--radius) * 0.75);
+    border: 1px solid rgb(235 225 215);
+    box-shadow: 
+      4px 4px 10px rgb(220 210 200 / 0.3),
+      -4px -4px 10px rgb(255 255 255 / 0.7);
   }
 
-  .card-footer {
-    padding: 0 1.5rem 1.5rem;
+  /* Elegant Section Header */
+  .section-header {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: rgb(100 60 60);
+    position: relative;
   }
 
-  /* Button component */
-  .btn {
+  .section-header::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, 
+      rgb(200 150 130) 0%, 
+      rgb(200 150 130 / 0.3) 100%);
+    border-radius: 2px;
+  }
+
+  /* Romantic Button */
+  .btn-romantic {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius);
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-family: 'Inter', sans-serif;
     font-size: 0.875rem;
     font-weight: 500;
-    line-height: 1;
-    padding: 0.625rem 1rem;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: calc(var(--radius) * 0.6);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
     border: none;
-    outline: none;
     position: relative;
     overflow: hidden;
   }
 
-  .btn:focus-visible {
-    outline: 2px solid rgb(var(--ring));
-    outline-offset: 2px;
+  .btn-romantic::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, 
+      rgb(255 255 255 / 0.2) 0%, 
+      transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
   }
 
-  .btn:disabled {
-    pointer-events: none;
-    opacity: 0.5;
+  .btn-romantic:hover::before {
+    opacity: 1;
   }
 
-  .btn-primary {
-    background-color: rgb(var(--primary));
-    color: rgb(var(--primary-foreground));
-    box-shadow: var(--shadow);
+  .btn-primary-romantic {
+    background: linear-gradient(135deg, 
+      rgb(200 130 130) 0%, 
+      rgb(180 100 100) 100%);
+    color: white;
+    box-shadow: 
+      0 4px 15px rgb(200 130 130 / 0.3),
+      0 2px 8px rgb(180 100 100 / 0.2);
   }
 
-  .btn-primary:hover {
-    background-color: rgb(var(--primary) / 0.9);
-    box-shadow: var(--shadow-md);
+  .btn-primary-romantic:hover {
+    box-shadow: 
+      0 6px 20px rgb(200 130 130 / 0.4),
+      0 4px 12px rgb(180 100 100 / 0.3);
+    transform: translateY(-1px);
   }
 
-  .btn-secondary {
-    background-color: rgb(var(--secondary));
-    color: rgb(var(--secondary-foreground));
-    box-shadow: var(--shadow);
+  .btn-secondary-romantic {
+    background: rgb(252 248 243);
+    color: rgb(100 70 60);
+    border: 1px solid rgb(220 200 190);
+    box-shadow: 
+      3px 3px 8px rgb(220 210 200 / 0.3),
+      -3px -3px 8px rgb(255 255 255 / 0.7);
   }
 
-  .btn-secondary:hover {
-    background-color: rgb(var(--secondary) / 0.8);
-    box-shadow: var(--shadow-md);
+  .btn-secondary-romantic:hover {
+    background: rgb(255 253 250);
+    box-shadow: 
+      4px 4px 12px rgb(220 210 200 / 0.35),
+      -4px -4px 12px rgb(255 255 255 / 0.75);
   }
 
-  .btn-ghost {
-    background-color: transparent;
-    color: rgb(var(--foreground));
-  }
-
-  .btn-ghost:hover {
-    background-color: rgb(var(--accent));
-    color: rgb(var(--accent-foreground));
-  }
-
-  .btn-outline {
-    border: 1px solid rgb(var(--border));
-    background-color: rgb(var(--background));
-    color: rgb(var(--foreground));
-  }
-
-  .btn-outline:hover {
-    background-color: rgb(var(--accent));
-    color: rgb(var(--accent-foreground));
-  }
-
-  /* Input component */
-  .input {
+  /* Soft Input */
+  .input-romantic {
     display: flex;
-    height: 2.5rem;
+    height: 2.75rem;
     width: 100%;
-    border-radius: var(--radius);
-    border: 1px solid rgb(var(--input));
-    background-color: rgb(var(--background));
-    padding: 0.5rem 0.75rem;
+    border-radius: calc(var(--radius) * 0.6);
+    border: 1px solid rgb(225 210 200);
+    background: rgb(252 248 243);
+    padding: 0.5rem 1rem;
     font-size: 0.875rem;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    color: rgb(80 50 50);
+    transition: all 0.2s ease;
+    box-shadow: 
+      inset 2px 2px 6px rgb(220 210 200 / 0.2),
+      inset -2px -2px 6px rgb(255 255 255 / 0.5);
   }
 
-  .input:focus {
-    outline: 2px solid rgb(var(--ring));
-    outline-offset: 2px;
-    border-color: rgb(var(--ring));
+  .input-romantic:focus {
+    outline: none;
+    border-color: rgb(200 150 130);
+    box-shadow: 
+      inset 2px 2px 6px rgb(220 210 200 / 0.2),
+      inset -2px -2px 6px rgb(255 255 255 / 0.5),
+      0 0 0 3px rgb(200 150 130 / 0.15);
   }
 
-  .input::placeholder {
-    color: rgb(var(--muted-foreground));
+  .input-romantic::placeholder {
+    color: rgb(160 140 130);
   }
 
-  .input:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-
-  /* Badge component */
-  .badge {
+  /* Romantic Badge */
+  .badge-romantic {
     display: inline-flex;
     align-items: center;
-    border-radius: calc(var(--radius) * 0.5);
-    padding: 0.25rem 0.625rem;
+    gap: 0.25rem;
+    padding: 0.375rem 0.75rem;
     font-size: 0.75rem;
     font-weight: 500;
-    line-height: 1;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 9999px;
+    transition: all 0.2s ease;
   }
 
-  .badge-default {
-    background-color: rgb(var(--primary));
-    color: rgb(var(--primary-foreground));
+  .badge-romantic-success {
+    background: linear-gradient(135deg, 
+      rgb(180 210 180) 0%, 
+      rgb(160 195 160) 100%);
+    color: rgb(40 70 40);
+    box-shadow: 0 2px 8px rgb(160 195 160 / 0.3);
   }
 
-  .badge-secondary {
-    background-color: rgb(var(--secondary));
-    color: rgb(var(--secondary-foreground));
+  .badge-romantic-warning {
+    background: linear-gradient(135deg, 
+      rgb(240 210 160) 0%, 
+      rgb(230 195 140) 100%);
+    color: rgb(120 80 30);
+    box-shadow: 0 2px 8px rgb(230 195 140 / 0.3);
   }
 
-  .badge-outline {
-    border: 1px solid rgb(var(--border));
-    color: rgb(var(--foreground));
+  .badge-romantic-error {
+    background: linear-gradient(135deg, 
+      rgb(220 170 170) 0%, 
+      rgb(200 150 150) 100%);
+    color: rgb(100 50 50);
+    box-shadow: 0 2px 8px rgb(200 150 150 / 0.3);
   }
 
-  /* Utility classes */
-  .shadow-soft {
-    box-shadow: var(--shadow);
+  .badge-romantic-info {
+    background: linear-gradient(135deg, 
+      rgb(200 210 230) 0%, 
+      rgb(180 190 215) 100%);
+    color: rgb(50 60 90);
+    box-shadow: 0 2px 8px rgb(180 190 215 / 0.3);
   }
 
-  .shadow-soft-md {
-    box-shadow: var(--shadow-md);
+  /* Decorative Elements */
+  .floral-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: rgb(180 150 130);
   }
 
-  .shadow-soft-lg {
-    box-shadow: var(--shadow-lg);
+  .floral-divider::before,
+  .floral-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, 
+      transparent 0%, 
+      rgb(200 170 150) 50%, 
+      transparent 100%);
   }
 
-  .rounded-modern {
+  /* Glass Effect for Overlays */
+  .glass-romantic {
+    background: rgba(255 253 250 / 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255 255 255 / 0.5);
+  }
+
+  /* Stat Card Variants */
+  .stat-card-romantic {
+    background: linear-gradient(145deg, 
+      rgb(255 253 250) 0%, 
+      rgb(252 248 243) 100%);
     border-radius: var(--radius);
+    border: 1px solid rgb(240 230 220);
+    box-shadow: var(--shadow-card);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
   }
 
-  .text-balance {
-    text-wrap: balance;
+  .stat-card-romantic::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, 
+      rgb(200 150 130) 0%, 
+      rgb(200 110 110) 50%, 
+      rgb(200 150 130) 100%);
+    opacity: 0.6;
   }
+
+  /* Sidebar Styles */
+  .sidebar-romantic {
+    background: linear-gradient(180deg, 
+      rgb(255 253 250) 0%, 
+      rgb(250 245 240) 100%);
+    border-right: 1px solid rgb(230 220 210);
+  }
+
+  /* Navigation Item */
+  .nav-item-romantic {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: calc(var(--radius) * 0.6);
+    transition: all 0.2s ease;
+    color: rgb(100 80 70);
+  }
+
+  .nav-item-romantic:hover {
+    background: rgb(252 248 243);
+    color: rgb(200 110 110);
+  }
+
+  .nav-item-romantic.active {
+    background: linear-gradient(135deg, 
+      rgb(245 230 225) 0%, 
+      rgb(240 220 215) 100%);
+    color: rgb(180 90 90);
+    box-shadow: 
+      inset 2px 2px 6px rgb(220 200 190 / 0.3),
+      inset -2px -2px 6px rgb(255 255 255 / 0.6);
+  }
+
+  /* Page Container */
+  .page-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 1.5rem 2rem;
+  }
+
+  @media (max-width: 1024px) {
+    .page-container {
+      padding: 1rem 1.25rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .page-container {
+      padding: 1rem;
+    }
+  }
+
+  /* Table Styles */
+  .table-romantic {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .table-romantic th {
+    background: rgb(248 242 236);
+    color: rgb(100 70 60);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid rgb(230 220 210);
+  }
+
+  .table-romantic td {
+    padding: 1rem;
+    border-bottom: 1px solid rgb(240 230 220);
+  }
+
+  .table-romantic tr:hover td {
+    background: rgb(255 253 250 / 0.5);
+  }
+
+  /* Gradient Text */
+  .gradient-text-romantic {
+    background: linear-gradient(135deg, 
+      rgb(180 100 100) 0%, 
+      rgb(200 130 130) 50%,
+      rgb(180 130 110) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Animated Background for Special Cards */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .shimmer-romantic {
+    background: linear-gradient(90deg, 
+      rgb(252 248 243) 0%, 
+      rgb(255 253 250) 25%, 
+      rgb(252 248 243) 50%, 
+      rgb(255 253 250) 75%, 
+      rgb(252 248 243) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 8s ease-in-out infinite;
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(245 240 235);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(210 190 180);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(190 170 160);
+}
+
+/* Selection Color */
+::selection {
+  background: rgb(200 150 130 / 0.3);
+  color: rgb(80 50 50);
+}
+
+/* Focus outline for accessibility */
+:focus-visible {
+  outline: 2px solid rgb(200 150 130);
+  outline-offset: 2px;
+}
+
+/* Remove dark mode - force light colors on all elements */
+* {
+  color-scheme: light;
 }

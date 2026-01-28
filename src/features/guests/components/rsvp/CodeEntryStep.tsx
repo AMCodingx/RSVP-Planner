@@ -1,4 +1,4 @@
-import { Check, ArrowRight, Loader2 } from 'lucide-react';
+import { Check, ArrowRight, Loader2, Sparkles } from 'lucide-react';
 import { cn } from '../../../../shared/lib/utils';
 
 interface CodeEntryStepProps {
@@ -45,17 +45,24 @@ export function CodeEntryStep({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-4"
+          style={{
+            background: 'linear-gradient(135deg, rgb(245 235 220) 0%, rgb(240 225 205) 100%)',
+            border: '1px solid rgb(230 215 195)'
+          }}>
+          <Sparkles className="h-6 w-6 text-amber-500" />
+        </div>
+        <h2 className="text-xl font-bold text-stone-700 mb-2" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
           Enter Your RSVP Code
         </h2>
-        <p className="text-gray-600 dark:text-gray-400 text-sm">
+        <p className="text-stone-500 text-sm">
           Find the code on your invitation card
         </p>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div className="relative">
           <input
             type="text"
@@ -65,17 +72,23 @@ export function CodeEntryStep({
             placeholder="XXXX-XXXX"
             autoFocus
             className={cn(
-              'w-full px-4 py-4 text-center text-2xl font-mono font-bold tracking-wider border-2 rounded-xl bg-gray-50 dark:bg-gray-700 focus:outline-none transition-all uppercase',
+              'w-full px-4 py-5 text-center text-2xl font-mono font-bold tracking-[0.2em] rounded-xl transition-all uppercase',
+              'bg-stone-50 border-2',
               isValid
-                ? 'border-green-500 text-green-600 dark:text-green-400'
-                : 'border-gray-200 dark:border-gray-600 text-gray-900 dark:text-white focus:border-rose-500'
+                ? 'border-emerald-400 text-emerald-600'
+                : 'border-stone-200 text-stone-700 focus:border-rose-300'
             )}
+            style={{
+              boxShadow: isValid 
+                ? 'inset 0 2px 4px rgba(0,0,0,0.05), 0 0 0 4px rgba(16, 185, 129, 0.1)' 
+                : 'inset 0 2px 4px rgba(0,0,0,0.05)'
+            }}
           />
           {isLoading && (
-            <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 animate-spin" />
+            <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-stone-400 animate-spin" />
           )}
           {isValid && !isLoading && (
-            <Check className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-green-500" />
+            <Check className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-emerald-500" />
           )}
         </div>
 
@@ -83,18 +96,24 @@ export function CodeEntryStep({
           onClick={onSubmit}
           disabled={!isValid || isLoading}
           className={cn(
-            'w-full py-3 px-4 font-medium rounded-lg transition-all flex items-center justify-center gap-2',
+            'w-full py-4 px-4 font-medium rounded-xl transition-all flex items-center justify-center gap-2',
             isValid && !isLoading
-              ? 'bg-rose-500 hover:bg-rose-600 text-white'
-              : 'bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed'
+              ? 'btn-romantic btn-primary-romantic'
+              : 'bg-stone-100 text-stone-400 cursor-not-allowed'
           )}
         >
-          Continue
-          <ArrowRight className="h-4 w-4" />
+          {isLoading ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <>
+              <span>Continue</span>
+              <ArrowRight className="h-5 w-5" />
+            </>
+          )}
         </button>
       </div>
 
-      <div className="text-center text-sm text-gray-500 dark:text-gray-400">
+      <div className="text-center text-sm text-stone-400 pt-4 border-t border-stone-100">
         <p>Having trouble?</p>
         <p className="mt-1">Contact the couple directly</p>
       </div>

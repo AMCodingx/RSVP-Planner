@@ -1,29 +1,30 @@
-import { Users } from 'lucide-react';
+import { Users, Heart } from 'lucide-react';
 import { GuestOverviewTable } from '../components/GuestOverviewTable';
 
 export function GuestsPage() {
   return (
-    <div className="max-w-full">
-      <div className="p-6">
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 bg-rose-50 dark:bg-rose-900/20 rounded-lg">
-              <Users className="h-5 w-5 text-rose-500" />
-            </div>
-            <div>
-              <h1 className="text-xl font-semibold text-gray-900 dark:text-white">
-                Guest Management
-              </h1>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Manage your wedding guest list, track RSVPs, and organize invitations
-              </p>
-            </div>
+    <div className="page-container">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0"
+            style={{
+              background: 'linear-gradient(135deg, rgb(200 130 130) 0%, rgb(180 100 100) 100%)',
+              boxShadow: '0 8px 25px rgb(200 130 130 / 0.35)'
+            }}>
+            <Users className="h-7 w-7 text-white" />
+          </div>
+          <div>
+            <h1 className="text-3xl font-bold gradient-text-romantic">Guest Management</h1>
+            <p className="text-sm text-stone-500 mt-1 flex items-center gap-2">
+              <Heart className="h-3.5 w-3.5 text-rose-400" />
+              Manage your wedding guest list, track RSVPs, and organize invitations
+            </p>
           </div>
         </div>
-
-        <GuestOverviewTable />
       </div>
+
+      <GuestOverviewTable />
     </div>
   );
 }

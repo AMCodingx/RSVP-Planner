@@ -17,17 +17,17 @@ const statusConfig: Record<
   confirmed: {
     icon: UserCheck,
     label: 'Confirmed',
-    className: 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400',
+    className: 'bg-emerald-100 text-emerald-700',
   },
   declined: {
     icon: UserX,
     label: 'Declined',
-    className: 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400',
+    className: 'bg-rose-100 text-rose-700',
   },
   pending: {
     icon: Clock,
     label: 'Pending',
-    className: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400',
+    className: 'bg-amber-100 text-amber-700',
   },
 };
 
@@ -38,7 +38,7 @@ export function GuestStatusBadge({ status }: GuestStatusBadgeProps) {
   return (
     <span
       className={cn(
-        'px-2 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1',
+        'px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5',
         config.className
       )}
     >

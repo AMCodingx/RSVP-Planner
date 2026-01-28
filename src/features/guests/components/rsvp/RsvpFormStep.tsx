@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
-import { Loader2, MessageCircle, Mail, AlertCircle } from 'lucide-react';
+import { Loader2, MessageCircle, Mail, AlertCircle, Clock, Heart, Users } from 'lucide-react';
 import { GuestResponseCard } from './GuestResponseCard';
 import type { RsvpGuest, GuestUpdate, RsvpSubmission } from '../../types/rsvp.types';
 
@@ -20,17 +20,22 @@ interface MessageSectionProps {
 function MessageSection({ value, onChange, disabled }: MessageSectionProps) {
   return (
     <div className="space-y-2">
-      <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-        <MessageCircle className="h-4 w-4" />
+      <label className="flex items-center gap-2 text-sm font-medium text-stone-600">
+        <MessageCircle className="h-4 w-4 text-rose-400" />
         Message to the couple (optional)
       </label>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        placeholder="Share your well wishes..."
+        placeholder="Share your well wishes or any special requests..."
         rows={3}
-        className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full px-4 py-3 text-sm rounded-xl resize-none transition-all"
+        style={{
+          background: 'rgb(252 248 243)',
+          border: '1px solid rgb(225 210 200)',
+          boxShadow: 'inset 2px 2px 6px rgb(220 210 200 / 0.2), inset -2px -2px 6px rgb(255 255 255 / 0.5)'
+        }}
       />
     </div>
   );
@@ -52,33 +57,37 @@ function NewsletterSection({
   disabled,
 }: NewsletterSectionProps) {
   return (
-    <div className="p-4 bg-rose-50 dark:bg-rose-900/20 rounded-xl space-y-3">
+    <div className="p-5 rounded-xl"
+      style={{
+        background: 'linear-gradient(135deg, rgb(252 240 235) 0%, rgb(248 232 225) 100%)',
+        border: '1px solid rgb(235 215 205)'
+      }}>
       <label className="flex items-start gap-3 cursor-pointer">
         <input
           type="checkbox"
           checked={isSubscribed}
           onChange={(e) => onSubscriptionChange(e.target.checked)}
           disabled={disabled}
-          className="mt-0.5 w-4 h-4 text-rose-500 focus:ring-rose-500 rounded disabled:opacity-50"
+          className="mt-0.5 w-4 h-4 text-rose-400 rounded border-stone-300 focus:ring-rose-300"
         />
         <div>
-          <p className="font-medium text-gray-900 dark:text-white">Keep me updated</p>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="font-medium text-stone-700">Keep me updated</p>
+          <p className="text-sm text-stone-500">
             Send me updates about the wedding schedule and details
           </p>
         </div>
       </label>
 
       {isSubscribed && (
-        <div className="flex items-center gap-2 pl-7">
-          <Mail className="h-4 w-4 text-gray-400" />
+        <div className="flex items-center gap-3 pl-7 mt-3">
+          <Mail className="h-4 w-4 text-stone-400" />
           <input
             type="email"
             value={email}
             onChange={(e) => onEmailChange(e.target.value)}
             disabled={disabled}
             placeholder="your@email.com"
-            className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
+            className="flex-1 input-romantic"
           />
         </div>
       )}
@@ -104,9 +113,9 @@ function SubmitButton({ confirmedCount, isSubmitting, disabled, onClick }: Submi
     <button
       onClick={onClick}
       disabled={isSubmitting || disabled}
-      className="w-full py-3 px-4 bg-rose-500 hover:bg-rose-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-medium rounded-lg transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed"
+      className="w-full py-4 px-4 btn-romantic btn-primary-romantic disabled:opacity-50 disabled:cursor-not-allowed"
     >
-      {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+      {isSubmitting && <Loader2 className="h-5 w-5 animate-spin mr-2" />}
       {buttonText}
     </button>
   );
@@ -127,13 +136,13 @@ function DeadlineWarning({ deadline }: DeadlineWarningProps) {
   const isUrgent = daysRemaining <= 7;
 
   return (
-    <div className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
+    <div className={`flex items-center gap-3 p-4 rounded-xl text-sm ${
       isUrgent 
-        ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400' 
-        : 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400'
+        ? 'bg-rose-50 text-rose-700 border border-rose-200' 
+        : 'bg-amber-50 text-amber-700 border border-amber-200'
     }`}>
-      <AlertCircle className="h-4 w-4 flex-shrink-0" />
-      <span>
+      <Clock className="h-5 w-5 flex-shrink-0" />
+      <span className="font-medium">
         {daysRemaining > 0 
           ? `RSVP deadline: ${daysRemaining} day${daysRemaining === 1 ? '' : 's'} remaining`
           : 'RSVP deadline has passed'
@@ -176,10 +185,9 @@ export function RsvpFormStep({
     }));
   }, []);
 
-  // Sync message to all guests (we'll use the first guest's message as the group message)
+  // Sync message to all guests
   const handleMessageChange = useCallback((value: string) => {
     setMessage(value);
-    // Update message for all guests
     guests.forEach((guest) => {
       updateGuest(guest._id, { messageToCouple: value });
     });
@@ -206,11 +214,18 @@ export function RsvpFormStep({
 
   return (
     <div className="space-y-6">
-      <div className="text-center">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-1">
+      <div className="text-center pb-4 border-b border-stone-100">
+        <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl mb-3"
+          style={{
+            background: 'linear-gradient(135deg, rgb(245 235 220) 0%, rgb(240 225 205) 100%)',
+            border: '1px solid rgb(230 215 195)'
+          }}>
+          <Users className="h-5 w-5 text-amber-600" />
+        </div>
+        <h2 className="text-xl font-bold text-stone-700" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
           {groupName}
         </h2>
-        <p className="text-gray-600 dark:text-gray-400 text-sm">
+        <p className="text-stone-500 text-sm mt-1">
           Please confirm attendance for each person
         </p>
       </div>
@@ -218,7 +233,7 @@ export function RsvpFormStep({
       {rsvpDeadline && <DeadlineWarning deadline={rsvpDeadline} />}
 
       {/* Guest List */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         {guests.map((guest) => {
           const update = guestUpdates[guest._id];
           if (!update) return null;

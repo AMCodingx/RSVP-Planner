@@ -10,7 +10,10 @@ export function LoadingScreen({
   subMessage 
 }: LoadingScreenProps) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-rose-50 via-white to-rose-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <div className="min-h-screen flex items-center justify-center"
+      style={{
+        background: 'linear-gradient(135deg, rgb(252 248 243) 0%, rgb(255 250 245) 50%, rgb(250 245 238) 100%)'
+      }}>
       <div className="text-center">
         {/* Animated heart */}
         <div className="relative mb-6">
@@ -18,19 +21,19 @@ export function LoadingScreen({
             <Heart className="h-16 w-16 text-rose-300 mx-auto opacity-30" fill="currentColor" />
           </div>
           <Heart 
-            className="h-16 w-16 text-rose-500 mx-auto animate-pulse relative" 
+            className="h-16 w-16 text-rose-400 mx-auto animate-pulse relative" 
             fill="currentColor" 
           />
           <Sparkles className="h-6 w-6 text-amber-400 absolute -top-2 -right-2 animate-bounce" />
         </div>
         
         {/* Loading text */}
-        <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-2">
+        <h2 className="text-xl font-bold text-stone-700 mb-2" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
           {message}
         </h2>
         
         {subMessage && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-stone-500">
             {subMessage}
           </p>
         )}

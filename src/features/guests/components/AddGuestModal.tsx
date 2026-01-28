@@ -108,22 +108,23 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
 
       {/* Modal */}
       <div
-        className="relative w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        style={{ background: 'linear-gradient(145deg, rgb(255 253 250) 0%, rgb(252 248 243) 100%)', border: '1px solid rgb(230 220 210)' }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-guest-title"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-rose-500/10 to-pink-500/10">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200" style={{ background: 'linear-gradient(135deg, rgb(200 130 130) 0%, rgb(180 100 100) 100%)' }}>
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-rose-500 rounded-lg">
+            <div className="p-2 bg-white/20 rounded-lg">
               <UserPlus className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h2 id="add-guest-title" className="text-lg font-semibold text-gray-900 dark:text-white">
+              <h2 id="add-guest-title" className="text-lg font-semibold text-white">
                 Add New Guest
               </h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-rose-100">
                 Add a guest to your wedding list
               </p>
             </div>
@@ -131,7 +132,7 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
           <button
             onClick={handleClose}
             disabled={isSubmitting}
-            className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50"
+            className="p-2 text-rose-100 hover:text-white hover:bg-white/20 rounded-lg transition-colors disabled:opacity-50"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -141,7 +142,7 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400 text-sm">
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
               {error}
             </div>
           )}
@@ -149,7 +150,7 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
           {/* Name Fields */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">
                 First Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -159,11 +160,11 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
                 placeholder="John"
                 required
                 disabled={isSubmitting}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
+                className="w-full px-3 py-2 border border-stone-200 rounded-lg bg-white text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">
                 Last Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -173,14 +174,14 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
                 placeholder="Doe"
                 required
                 disabled={isSubmitting}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
+                className="w-full px-3 py-2 border border-stone-200 rounded-lg bg-white text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
               />
             </div>
           </div>
 
           {/* Contact Fields */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">
               Email
             </label>
             <input
@@ -189,12 +190,12 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
               onChange={handleChange('email')}
               placeholder="john@example.com"
               disabled={isSubmitting}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
+              className="w-full px-3 py-2 border border-stone-200 rounded-lg bg-white text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">
               Phone
             </label>
             <input
@@ -203,20 +204,20 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
               onChange={handleChange('phone')}
               placeholder="+1 (555) 123-4567"
               disabled={isSubmitting}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
+              className="w-full px-3 py-2 border border-stone-200 rounded-lg bg-white text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
             />
           </div>
 
           {/* Age Category */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">
               Age Category
             </label>
             <select
               value={formData.ageCategory}
               onChange={handleChange('ageCategory')}
               disabled={isSubmitting}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
+              className="w-full px-3 py-2 border border-stone-200 rounded-lg bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:opacity-50"
             >
               <option value="adult">Adult</option>
               <option value="child">Child</option>
@@ -226,7 +227,7 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
 
           {/* Special Notes */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">
               Special Notes
             </label>
             <textarea
@@ -235,7 +236,7 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
               placeholder="Dietary restrictions, seating preferences, etc."
               rows={3}
               disabled={isSubmitting}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none disabled:opacity-50"
+              className="w-full px-3 py-2 border border-stone-200 rounded-lg bg-white text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none disabled:opacity-50"
             />
           </div>
 
@@ -245,7 +246,7 @@ export function AddGuestModal({ isOpen, onClose, onAdd }: AddGuestModalProps) {
               type="button"
               onClick={handleClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50"
+              className="px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 rounded-lg transition-colors disabled:opacity-50"
             >
               Cancel
             </button>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Heart, Mail, Lock, Loader2, User, ArrowRight, CheckCircle } from 'lucide-react';
+import { Heart, Mail, Lock, Loader2, User, ArrowRight, CheckCircle, Sparkles } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { cn } from '../../../shared/lib/utils';
@@ -90,21 +90,27 @@ export function LoginPage() {
   // Success state after sign up
   if (mode === 'success') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-rose-50 via-white to-rose-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 p-4">
+      <div className="min-h-screen flex items-center justify-center p-4"
+        style={{
+          background: 'linear-gradient(135deg, rgb(252 248 243) 0%, rgb(255 250 245) 50%, rgb(250 245 238) 100%)'
+        }}>
         <div className="w-full max-w-md">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-8 text-center">
-            <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-              <CheckCircle className="h-8 w-8 text-green-500" />
+          <div className="romantic-card p-8 text-center">
+            <div className="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-4"
+              style={{
+                background: 'linear-gradient(135deg, rgb(180 220 180) 0%, rgb(160 200 160) 100%)'
+              }}>
+              <CheckCircle className="h-8 w-8 text-white" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">
+            <h2 className="text-2xl font-bold text-stone-700 mb-2" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
               Account Created!
             </h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
+            <p className="text-stone-500 mb-6">
               Your account has been created successfully. Please sign in to continue.
             </p>
             <button
               onClick={() => switchMode('login')}
-              className="w-full py-2.5 px-4 bg-rose-500 hover:bg-rose-600 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+              className="w-full btn-romantic btn-primary-romantic flex items-center justify-center gap-2"
             >
               Go to Sign In
               <ArrowRight className="h-4 w-4" />
@@ -119,24 +125,53 @@ export function LoginPage() {
   const isLoading = action !== null;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-rose-50 via-white to-rose-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 p-4">
+    <div className="min-h-screen flex items-center justify-center p-4"
+      style={{
+        background: 'linear-gradient(135deg, rgb(252 248 243) 0%, rgb(255 250 245) 50%, rgb(250 245 238) 100%)'
+      }}>
       <div className="w-full max-w-md">
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div className="romantic-card overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-rose-500 to-pink-600 p-8 text-center">
-            <div className="mx-auto w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4">
-              <Heart className="h-8 w-8 text-white" />
+          <div className="relative overflow-hidden"
+            style={{
+              background: 'linear-gradient(135deg, rgb(200 130 130) 0%, rgb(180 100 100) 100%)'
+            }}>
+            {/* Decorative pattern */}
+            <div className="absolute inset-0 opacity-10"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L35 25 L55 30 L35 35 L30 55 L25 35 L5 30 L25 25 Z' fill='white' fill-opacity='0.5'/%3E%3C/svg%3E")`,
+                backgroundSize: '60px 60px'
+              }} />
+            
+            <div className="relative z-10 p-8 text-center">
+              <div className="mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.2)',
+                  backdropFilter: 'blur(4px)',
+                  border: '1px solid rgba(255, 255, 255, 0.3)'
+                }}>
+                <Heart className="h-8 w-8 text-white" />
+              </div>
+              <h1 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
+                Wedding RSVP Planner
+              </h1>
+              <p className="text-rose-100 text-sm flex items-center justify-center gap-2">
+                <Sparkles className="h-3.5 w-3.5" />
+                {mode === 'login' ? 'Sign in to manage your wedding' : 'Create your wedding planner account'}
+                <Sparkles className="h-3.5 w-3.5" />
+              </p>
             </div>
-            <h1 className="text-2xl font-bold text-white mb-2">Wedding RSVP Planner</h1>
-            <p className="text-rose-100 text-sm">
-              {mode === 'login' ? 'Sign in to manage your wedding' : 'Create your wedding planner account'}
-            </p>
           </div>
 
           {/* Form */}
           <div className="p-8">
             {formError && (
-              <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400 text-sm">
+              <div className="mb-4 p-3 rounded-xl text-sm"
+                style={{
+                  background: 'linear-gradient(135deg, rgb(252 235 235) 0%, rgb(245 225 225) 100%)',
+                  border: '1px solid rgb(235 200 200)',
+                  color: 'rgb(180 80 80)'
+                }}>
                 {formError}
               </div>
             )}
@@ -144,16 +179,16 @@ export function LoginPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {mode === 'signup' && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-sm font-medium text-stone-600 mb-1.5">
                     Name
                   </label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
                     <input
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                      className="w-full input-romantic pl-11"
                       placeholder="Your name"
                       required
                       disabled={isLoading}
@@ -163,16 +198,16 @@ export function LoginPage() {
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-sm font-medium text-stone-600 mb-1.5">
                   Email
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                    className="w-full input-romantic pl-11"
                     placeholder="you@example.com"
                     required
                     disabled={isLoading}
@@ -181,16 +216,16 @@ export function LoginPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-sm font-medium text-stone-600 mb-1.5">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                    className="w-full input-romantic pl-11"
                     placeholder="••••••••"
                     required
                     disabled={isLoading}
@@ -203,11 +238,11 @@ export function LoginPage() {
                 type="submit"
                 disabled={isLoading}
                 className={cn(
-                  'w-full py-2.5 px-4 bg-rose-500 hover:bg-rose-600 disabled:bg-rose-300 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2',
-                  isLoading && 'cursor-not-allowed'
+                  'w-full btn-romantic btn-primary-romantic',
+                  isLoading && 'cursor-not-allowed opacity-70'
                 )}
               >
-                {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                {isLoading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
                 {mode === 'login' ? 'Sign In' : 'Create Account'}
               </button>
             </form>
@@ -216,7 +251,7 @@ export function LoginPage() {
               <button
                 onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
                 disabled={isLoading}
-                className="text-sm text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-medium disabled:opacity-50"
+                className="text-sm text-rose-500 hover:text-rose-600 font-medium disabled:opacity-50 transition-colors"
               >
                 {mode === 'login'
                   ? "Don't have an account? Sign up"
@@ -224,7 +259,11 @@ export function LoginPage() {
               </button>
             </div>
 
-            <p className="mt-6 text-center text-xs text-gray-500 dark:text-gray-400">
+            <div className="floral-divider mt-6 text-stone-300">
+              <Heart className="h-3 w-3" />
+            </div>
+            
+            <p className="mt-4 text-center text-xs text-stone-400">
               Private wedding planning app
             </p>
           </div>

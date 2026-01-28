@@ -1,4 +1,4 @@
-import { User, Utensils, Music } from 'lucide-react';
+import { User, Utensils, Music, Heart, Baby } from 'lucide-react';
 import { cn } from '../../../../shared/lib/utils';
 import type { RsvpGuest, GuestUpdate } from '../../types/rsvp.types';
 import type { RsvpStatus, AgeCategory } from '../../types';
@@ -19,24 +19,26 @@ interface StatusButtonProps {
 function StatusButton({ status, currentStatus, label, onClick }: StatusButtonProps) {
   const isSelected = currentStatus === status;
   
-  const statusStyles = {
-    confirmed: 'bg-green-500 text-white border-green-500 hover:bg-green-600',
-    declined: 'bg-gray-500 text-white border-gray-500 hover:bg-gray-600',
-    pending: 'bg-amber-400 text-white border-amber-400 hover:bg-amber-500',
+  const selectedStyles = {
+    confirmed: 'from-emerald-400 to-emerald-500 text-white shadow-lg shadow-emerald-200',
+    declined: 'from-stone-400 to-stone-500 text-white shadow-lg shadow-stone-200',
+    pending: 'from-amber-400 to-amber-500 text-white shadow-lg shadow-amber-200',
   };
 
   const unselectedStyles = {
-    confirmed: 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-green-300 hover:bg-green-50 dark:hover:bg-green-900/20',
-    declined: 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600/50',
-    pending: 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/20',
+    confirmed: 'bg-white text-stone-600 border-stone-200 hover:border-emerald-300 hover:bg-emerald-50',
+    declined: 'bg-white text-stone-600 border-stone-200 hover:border-stone-300 hover:bg-stone-50',
+    pending: 'bg-white text-stone-600 border-stone-200 hover:border-amber-300 hover:bg-amber-50',
   };
 
   return (
     <button
       onClick={onClick}
       className={cn(
-        'flex-1 py-2 px-3 text-sm font-medium rounded-lg border-2 transition-all',
-        isSelected ? statusStyles[status] : unselectedStyles[status]
+        'flex-1 py-2.5 px-4 text-sm font-medium rounded-xl border-2 transition-all',
+        isSelected 
+          ? `bg-gradient-to-br ${selectedStyles[status]}` 
+          : unselectedStyles[status]
       )}
     >
       {label}
@@ -51,16 +53,27 @@ interface GuestInfoProps {
 }
 
 function GuestInfo({ firstName, lastName, ageCategory }: GuestInfoProps) {
+  const isChild = ageCategory === 'child';
+  
   return (
     <div className="flex items-center gap-3">
-      <div className="w-10 h-10 bg-rose-100 dark:bg-rose-900/30 rounded-full flex items-center justify-center flex-shrink-0">
-        <User className="h-5 w-5 text-rose-500" />
+      <div className={cn(
+        "w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0",
+        isChild 
+          ? 'bg-gradient-to-br from-amber-100 to-yellow-50' 
+          : 'bg-gradient-to-br from-rose-100 to-pink-50'
+      )}>
+        {isChild ? (
+          <Baby className="h-6 w-6 text-amber-500" />
+        ) : (
+          <User className="h-6 w-6 text-rose-500" />
+        )}
       </div>
       <div>
-        <p className="font-semibold text-gray-900 dark:text-white">
+        <p className="font-semibold text-stone-700">
           {firstName} {lastName}
         </p>
-        <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+        <p className="text-xs text-stone-400 capitalize">
           {ageCategory}
         </p>
       </div>
@@ -75,26 +88,30 @@ interface ConfirmedGuestDetailsProps {
 
 function ConfirmedGuestDetails({ update, onUpdate }: ConfirmedGuestDetailsProps) {
   return (
-    <div className="space-y-3 pt-3 border-t border-gray-200 dark:border-gray-600">
-      <div className="flex items-center gap-2">
-        <Utensils className="h-4 w-4 text-gray-400 flex-shrink-0" />
+    <div className="space-y-3 pt-4 border-t border-stone-200/50">
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-stone-100">
+          <Utensils className="h-4 w-4 text-stone-400" />
+        </div>
         <input
           type="text"
           value={update.dietaryRestrictions || ''}
           onChange={(e) => onUpdate({ dietaryRestrictions: e.target.value })}
           placeholder="Dietary restrictions (optional)"
-          className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
+          className="flex-1 input-romantic"
         />
       </div>
 
-      <div className="flex items-center gap-2">
-        <Music className="h-4 w-4 text-gray-400 flex-shrink-0" />
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-stone-100">
+          <Music className="h-4 w-4 text-stone-400" />
+        </div>
         <input
           type="text"
           value={update.songRequest || ''}
           onChange={(e) => onUpdate({ songRequest: e.target.value })}
           placeholder="Song that gets you dancing (optional)"
-          className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
+          className="flex-1 input-romantic"
         />
       </div>
     </div>
@@ -106,8 +123,13 @@ export function GuestResponseCard({ guest, update, onUpdate }: GuestResponseCard
   const isAdult = guest.ageCategory === 'adult';
 
   return (
-    <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="p-5 rounded-2xl"
+      style={{
+        background: 'linear-gradient(145deg, rgb(255 253 250) 0%, rgb(252 248 243) 100%)',
+        border: '1px solid rgb(230 220 210)',
+        boxShadow: '0 4px 15px rgb(180 160 140 / 0.1)'
+      }}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <GuestInfo 
           firstName={guest.firstName} 
           lastName={guest.lastName} 

@@ -1,5 +1,9 @@
 import { useState, useCallback } from 'react';
-import { Search, Users, UserCheck, UserX, Clock, Plus, FileSpreadsheet, Trash2, QrCode, Copy, Check, Edit3, Download, Upload, X, ChevronDown, ChevronUp, Baby, ChevronLeft, ChevronRight } from 'lucide-react';
+import { 
+  Search, Users, UserCheck, UserX, Clock, Plus, FileSpreadsheet, Trash2, 
+  QrCode, Copy, Check, Edit3, Download, Upload, X, ChevronDown, ChevronUp, 
+  Baby, ChevronLeft, ChevronRight, Filter, Sparkles, Heart
+} from 'lucide-react';
 import { useGuests } from '../hooks/useGuests';
 import { useGroups } from '../../groups';
 import { useAddresses } from '../../addresses';
@@ -8,6 +12,7 @@ import { useGuestFilters } from '../hooks/useGuestFilters';
 import { GuestEmptyState } from './GuestEmptyState';
 import { AddGroupWizard } from './AddGroupWizard';
 import { EditGroupModal } from './EditGroupModal';
+import { cn } from '../../../shared/lib/utils';
 import type { Guest, AgeCategory } from '../types';
 import type { Id } from '../../../../convex/_generated/dataModel';
 
@@ -222,7 +227,10 @@ export function GuestOverviewTable() {
   if (guestsLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-rose-500" />
+        <div className="relative w-12 h-12">
+          <div className="absolute inset-0 rounded-full border-2 border-stone-200" />
+          <div className="absolute inset-0 rounded-full border-t-2 border-rose-400 animate-spin" />
+        </div>
       </div>
     );
   }
@@ -288,14 +296,17 @@ export function GuestOverviewTable() {
 
       {/* Empty States */}
       {hasNoResults && hasData && (
-        <div className="text-center py-12 bg-gray-50 dark:bg-gray-800/50 rounded-xl">
-          <p className="text-gray-500 dark:text-gray-400">
+        <div className="text-center py-12 soft-card">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center bg-amber-50">
+            <Filter className="h-8 w-8 text-amber-400" />
+          </div>
+          <p className="text-stone-500 font-medium">
             No {viewMode} match your filters
           </p>
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="mt-2 text-rose-500 hover:text-rose-600 text-sm font-medium"
+              className="mt-3 text-rose-500 hover:text-rose-600 text-sm font-medium transition-colors"
             >
               Clear filters
             </button>
@@ -339,26 +350,25 @@ function StatsCards({ stats }: { stats: {
   totalGroups: number;
 } }) {
   const cards = [
-    { title: 'Total Guests', value: stats.total, icon: Users, color: 'bg-blue-500', subtext: `${stats.totalGroups} groups` },
-    { title: 'Confirmed', value: stats.confirmed, icon: UserCheck, color: 'bg-green-500', subtext: stats.total > 0 ? `${Math.round((stats.confirmed / stats.total) * 100)}%` : '0%' },
-    { title: 'Pending', value: stats.pending, icon: Clock, color: 'bg-amber-500', subtext: 'Awaiting' },
-    { title: 'Declined', value: stats.declined, icon: UserX, color: 'bg-red-500', subtext: 'Not coming' },
-    { title: 'Adults', value: stats.adults, icon: Users, color: 'bg-purple-500', subtext: '18+' },
-    { title: 'Children', value: stats.children, icon: Baby, color: 'bg-pink-500', subtext: 'Under 18' },
+    { title: 'Total Guests', value: stats.total, icon: Users, color: 'from-rose-100 to-pink-50', iconColor: 'text-rose-500' },
+    { title: 'Confirmed', value: stats.confirmed, icon: UserCheck, color: 'from-emerald-100 to-green-50', iconColor: 'text-emerald-500' },
+    { title: 'Pending', value: stats.pending, icon: Clock, color: 'from-amber-100 to-yellow-50', iconColor: 'text-amber-500' },
+    { title: 'Declined', value: stats.declined, icon: UserX, color: 'from-stone-200 to-stone-100', iconColor: 'text-stone-500' },
+    { title: 'Adults', value: stats.adults, icon: Users, color: 'from-violet-100 to-purple-50', iconColor: 'text-violet-500' },
+    { title: 'Children', value: stats.children, icon: Baby, color: 'from-sky-100 to-blue-50', iconColor: 'text-sky-500' },
   ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
       {cards.map((card) => (
-        <div key={card.title} className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm">
+        <div key={card.title} className="soft-card p-4 transition-all duration-300 hover:scale-[1.02]">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{card.title}</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{card.value}</p>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{card.subtext}</p>
+              <p className="text-xs text-stone-500 uppercase tracking-wider">{card.title}</p>
+              <p className="text-2xl font-bold text-stone-700 mt-1">{card.value}</p>
             </div>
-            <div className={`${card.color} p-2 rounded-lg`}>
-              <card.icon className="h-4 w-4 text-white" />
+            <div className={cn("p-2 rounded-xl bg-gradient-to-br", card.color)}>
+              <card.icon className={cn("h-4 w-4", card.iconColor)} />
             </div>
           </div>
         </div>
@@ -402,23 +412,23 @@ function Toolbar({
   const [showExportMenu, setShowExportMenu] = useState(false);
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 space-y-4">
+    <div className="romantic-card p-5 space-y-4">
       {/* Top Row - Search and Add */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
           <input
             type="text"
             placeholder="Search groups or guests..."
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-10 pr-3 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
+            className="input-romantic pl-11"
           />
         </div>
         
         <button
           onClick={onAddClick}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-medium rounded-lg transition-all shadow-sm hover:shadow-md text-sm whitespace-nowrap"
+          className="btn-romantic btn-primary-romantic whitespace-nowrap"
         >
           <Plus className="h-4 w-4" />
           Add Group
@@ -426,27 +436,29 @@ function Toolbar({
       </div>
 
       {/* Bottom Row - Filters and Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-stone-200/50">
         <div className="flex items-center gap-2 flex-wrap">
           {/* View Mode Toggle */}
-          <div className="flex items-center bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+          <div className="flex items-center p-1 rounded-xl bg-stone-100/80">
             <button
               onClick={() => onViewModeChange('groups')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
+              className={cn(
+                "px-3 py-1.5 text-xs font-medium rounded-lg transition-all",
                 viewMode === 'groups'
-                  ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
-                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700'
-              }`}
+                  ? 'bg-white text-stone-700 shadow-sm'
+                  : 'text-stone-500 hover:text-stone-700'
+              )}
             >
               Groups
             </button>
             <button
               onClick={() => onViewModeChange('guests')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
+              className={cn(
+                "px-3 py-1.5 text-xs font-medium rounded-lg transition-all",
                 viewMode === 'guests'
-                  ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
-                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700'
-              }`}
+                  ? 'bg-white text-stone-700 shadow-sm'
+                  : 'text-stone-500 hover:text-stone-700'
+              )}
             >
               Guests
             </button>
@@ -456,7 +468,7 @@ function Toolbar({
           <select
             value={statusFilter}
             onChange={(e) => onStatusFilterChange(e.target.value as 'all' | 'pending' | 'confirmed' | 'declined')}
-            className="px-3 py-1.5 text-xs border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+            className="input-romantic py-1.5 text-xs w-auto min-w-[120px]"
           >
             <option value="all">All Statuses</option>
             <option value="pending">⏳ Pending</option>
@@ -468,7 +480,7 @@ function Toolbar({
           <select
             value={ageFilter}
             onChange={(e) => onAgeFilterChange(e.target.value as 'all' | 'adult' | 'child')}
-            className="px-3 py-1.5 text-xs border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+            className="input-romantic py-1.5 text-xs w-auto min-w-[100px]"
           >
             <option value="all">All Ages</option>
             <option value="adult">Adults</option>
@@ -478,7 +490,7 @@ function Toolbar({
           {hasActiveFilters && (
             <button
               onClick={onClearFilters}
-              className="flex items-center gap-1 px-2 py-1.5 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              className="flex items-center gap-1 px-2 py-1.5 text-xs text-stone-500 hover:text-rose-500 transition-colors"
             >
               <X className="h-3 w-3" />
               Clear
@@ -487,16 +499,16 @@ function Toolbar({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="text-xs text-stone-400">
             {resultCount} {viewMode}
           </span>
           
-          <div className="h-4 w-px bg-gray-200 dark:bg-gray-600" />
+          <div className="h-4 w-px bg-stone-200" />
           
           {/* Import/Export */}
           <button
             onClick={onImport}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-600 hover:text-rose-500 rounded-lg transition-colors"
             title="Import from CSV"
           >
             <Upload className="h-3.5 w-3.5" />
@@ -507,24 +519,29 @@ function Toolbar({
             <button
               onClick={() => setShowExportMenu(!showExportMenu)}
               onBlur={() => setTimeout(() => setShowExportMenu(false), 200)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-600 hover:text-rose-500 rounded-lg transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               Export
             </button>
             
             {showExportMenu && (
-              <div className="absolute right-0 mt-1 w-40 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-10">
+              <div className="absolute right-0 mt-1 w-44 py-1 rounded-xl z-10"
+                style={{
+                  background: 'linear-gradient(145deg, rgb(255 253 250) 0%, rgb(252 248 243) 100%)',
+                  border: '1px solid rgb(230 220 210)',
+                  boxShadow: '0 10px 40px rgb(180 160 140 / 0.2)'
+                }}>
                 <button
                   onClick={() => { onExport('csv'); setShowExportMenu(false); }}
-                  className="w-full px-4 py-2 text-left text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="w-full px-4 py-2 text-left text-xs text-stone-700 hover:bg-rose-50/50 transition-colors"
                 >
                   <FileSpreadsheet className="inline h-3.5 w-3.5 mr-2" />
                   CSV (Full Data)
                 </button>
                 <button
                   onClick={() => { onExport('postnl'); setShowExportMenu(false); }}
-                  className="w-full px-4 py-2 text-left text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="w-full px-4 py-2 text-left text-xs text-stone-700 hover:bg-rose-50/50 transition-colors"
                 >
                   <FileSpreadsheet className="inline h-3.5 w-3.5 mr-2" />
                   PostNL Format
@@ -556,18 +573,18 @@ function Pagination({
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
 
   return (
-    <div className="flex items-center justify-between bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-      <div className="text-sm text-gray-500 dark:text-gray-400">
-        Showing <span className="font-medium text-gray-900 dark:text-white">{startItem}</span> to{' '}
-        <span className="font-medium text-gray-900 dark:text-white">{endItem}</span> of{' '}
-        <span className="font-medium text-gray-900 dark:text-white">{totalItems}</span>
+    <div className="romantic-card p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="text-sm text-stone-500">
+        Showing <span className="font-medium text-stone-700">{startItem}</span> to{' '}
+        <span className="font-medium text-stone-700">{endItem}</span> of{' '}
+        <span className="font-medium text-stone-700">{totalItems}</span>
       </div>
 
       <div className="flex items-center gap-2">
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-stone-600 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronLeft className="h-4 w-4" />
           Prev
@@ -590,11 +607,12 @@ function Pagination({
               <button
                 key={pageNum}
                 onClick={() => onPageChange(pageNum)}
-                className={`w-8 h-8 text-sm font-medium rounded-lg transition-colors ${
+                className={cn(
+                  "w-8 h-8 text-sm font-medium rounded-lg transition-all",
                   currentPage === pageNum
-                    ? 'bg-rose-500 text-white'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                }`}
+                    ? 'bg-rose-400 text-white shadow-md shadow-rose-200'
+                    : 'text-stone-600 hover:bg-stone-100'
+                )}
               >
                 {pageNum}
               </button>
@@ -605,7 +623,7 @@ function Pagination({
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-stone-600 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           Next
           <ChevronRight className="h-4 w-4" />
@@ -632,17 +650,21 @@ function RsvpCodeCell({ code }: { code: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="inline-flex items-center gap-2 px-2.5 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors group"
+      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all group"
+      style={{
+        background: 'rgb(248 242 236)',
+        border: '1px solid rgb(235 225 215)'
+      }}
       title={copied ? 'Copied!' : 'Click to copy RSVP code'}
     >
-      <QrCode className="h-3.5 w-3.5 text-gray-500" />
-      <span className="text-xs font-mono font-medium text-gray-900 dark:text-white">
+      <QrCode className="h-3.5 w-3.5 text-stone-400" />
+      <span className="text-xs font-mono font-medium text-stone-700">
         {code}
       </span>
       {copied ? (
-        <Check className="h-3 w-3 text-green-500" />
+        <Check className="h-3 w-3 text-emerald-500" />
       ) : (
-        <Copy className="h-3 w-3 text-gray-400 opacity-0 group-hover:opacity-100" />
+        <Copy className="h-3 w-3 text-stone-400 opacity-0 group-hover:opacity-100 transition-opacity" />
       )}
     </button>
   );
@@ -673,27 +695,27 @@ function GroupsTable({
   if (groups.length === 0) return null;
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="romantic-card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700">
-            <tr>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 w-8" />
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
+          <thead>
+            <tr className="border-b border-stone-200/50">
+              <th className="px-4 py-3.5 text-left text-xs font-semibold text-stone-500 uppercase tracking-wider w-8" />
+              <th className="px-4 py-3.5 text-left text-xs font-semibold text-stone-500 uppercase tracking-wider">
                 Group
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
+              <th className="px-4 py-3.5 text-left text-xs font-semibold text-stone-500 uppercase tracking-wider">
                 RSVP Code
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
+              <th className="px-4 py-3.5 text-left text-xs font-semibold text-stone-500 uppercase tracking-wider">
                 Status
               </th>
-              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700 dark:text-gray-300">
+              <th className="px-4 py-3.5 text-right text-xs font-semibold text-stone-500 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-700/50">
+          <tbody className="divide-y divide-stone-100">
             {groups.map((group) => {
               const groupGuests = guests.filter((g) => g.groupId === group._id);
               const confirmedCount = groupGuests.filter((g) => g.rsvpStatus === 'confirmed').length;
@@ -706,12 +728,12 @@ function GroupsTable({
                 <>
                   <tr 
                     key={group._id} 
-                    className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                    className="transition-colors hover:bg-stone-50/50"
                   >
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       <button
                         onClick={() => onToggleExpand(group._id)}
-                        className="p-1 text-gray-400 hover:text-gray-600 rounded"
+                        className="p-1 text-stone-400 hover:text-stone-600 rounded transition-colors"
                       >
                         {isExpanded ? (
                           <ChevronUp className="h-4 w-4" />
@@ -720,58 +742,58 @@ function GroupsTable({
                         )}
                       </button>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                        <span className="text-sm font-semibold text-stone-700">
                           {group.name}
                         </span>
                         {hasEmail && (
-                          <span className="text-xs text-blue-500" title="Has email contact">
+                          <span className="text-xs text-emerald-500" title="Has email contact">
                             ✉
                           </span>
                         )}
                       </div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      <div className="text-xs text-stone-400 mt-0.5">
                         {groupGuests.length} {groupGuests.length === 1 ? 'person' : 'people'}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       <RsvpCodeCell code={group.rsvpCode} />
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         {confirmedCount > 0 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs rounded-full">
+                          <span className="badge-romantic badge-romantic-success">
                             <UserCheck className="h-3 w-3" />
                             {confirmedCount}
                           </span>
                         )}
                         {pendingCount > 0 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs rounded-full">
+                          <span className="badge-romantic badge-romantic-warning">
                             <Clock className="h-3 w-3" />
                             {pendingCount}
                           </span>
                         )}
                         {declinedCount > 0 && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs rounded-full">
+                          <span className="badge-romantic badge-romantic-error">
                             <UserX className="h-3 w-3" />
                             {declinedCount}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3.5 text-right">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => onEditGroup(group)}
-                          className="p-2 text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-all"
+                          className="p-2 text-stone-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all"
                           title="Edit group"
                         >
                           <Edit3 className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => onDeleteGroup(group._id, group.name)}
-                          className="p-2 text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all"
+                          className="p-2 text-stone-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
                           title="Delete group"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -782,23 +804,29 @@ function GroupsTable({
                   
                   {/* Expanded Guest Details */}
                   {isExpanded && (
-                    <tr className="bg-gray-50/50 dark:bg-gray-900/30">
+                    <tr className="bg-stone-50/30">
                       <td colSpan={5} className="px-4 py-3">
                         <div className="space-y-2">
                           {groupGuests.map((guest) => (
                             <div 
                               key={guest._id} 
-                              className="flex items-center justify-between py-2 px-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700"
+                              className="flex items-center justify-between py-2 px-3 rounded-xl"
+                              style={{
+                                background: 'linear-gradient(145deg, rgb(255 253 250) 0%, rgb(252 248 243) 100%)',
+                                border: '1px solid rgb(235 225 215)'
+                              }}
                             >
                               <div className="flex items-center gap-3">
-                                <span className="text-sm text-gray-900 dark:text-white">
+                                <Heart className="h-3 w-3 text-rose-300" />
+                                <span className="text-sm text-stone-700">
                                   {guest.firstName} {guest.lastName}
                                 </span>
-                                <span className={`text-xs px-1.5 py-0.5 rounded ${
+                                <span className={cn(
+                                  "text-xs px-2 py-0.5 rounded-full",
                                   guest.ageCategory === 'child' 
-                                    ? 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400' 
-                                    : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400'
-                                }`}>
+                                    ? 'bg-amber-100 text-amber-700' 
+                                    : 'bg-stone-200 text-stone-600'
+                                )}>
                                   {guest.ageCategory === 'child' ? 'Child' : 'Adult'}
                                 </span>
                               </div>
@@ -829,46 +857,47 @@ function GuestsTable({ guests, groups }: { guests: Guest[]; groups: Array<{ _id:
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="romantic-card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700">
-            <tr>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
+          <thead>
+            <tr className="border-b border-stone-200/50">
+              <th className="px-4 py-3.5 text-left text-xs font-semibold text-stone-500 uppercase tracking-wider">
                 Guest
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
+              <th className="px-4 py-3.5 text-left text-xs font-semibold text-stone-500 uppercase tracking-wider">
                 Group
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
+              <th className="px-4 py-3.5 text-left text-xs font-semibold text-stone-500 uppercase tracking-wider">
                 Age
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
+              <th className="px-4 py-3.5 text-left text-xs font-semibold text-stone-500 uppercase tracking-wider">
                 Status
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-700/50">
+          <tbody className="divide-y divide-stone-100">
             {guests.map((guest) => (
-              <tr key={guest._id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                <td className="px-4 py-3">
-                  <span className="text-sm font-medium text-gray-900 dark:text-white">
+              <tr key={guest._id} className="hover:bg-stone-50/50 transition-colors">
+                <td className="px-4 py-3.5">
+                  <span className="text-sm font-medium text-stone-700">
                     {guest.firstName} {guest.lastName}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
+                <td className="px-4 py-3.5 text-sm text-stone-500">
                   {getGroupName(guest.groupId)}
                 </td>
-                <td className="px-4 py-3">
-                  <span className={`text-xs px-2 py-1 rounded-full ${
+                <td className="px-4 py-3.5">
+                  <span className={cn(
+                    "text-xs px-2.5 py-1 rounded-full",
                     guest.ageCategory === 'child' 
-                      ? 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400' 
-                      : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400'
-                  }`}>
+                      ? 'bg-amber-100 text-amber-700' 
+                      : 'bg-stone-200 text-stone-600'
+                  )}>
                     {guest.ageCategory === 'child' ? 'Child' : 'Adult'}
                   </span>
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-3.5">
                   <StatusBadge status={guest.rsvpStatus} />
                 </td>
               </tr>
@@ -883,9 +912,9 @@ function GuestsTable({ guests, groups }: { guests: Guest[]; groups: Array<{ _id:
 // Status Badge Component
 function StatusBadge({ status }: { status: 'pending' | 'confirmed' | 'declined' }) {
   const styles = {
-    pending: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-    confirmed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-    declined: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+    pending: 'bg-amber-100 text-amber-700',
+    confirmed: 'bg-emerald-100 text-emerald-700',
+    declined: 'bg-rose-100 text-rose-700',
   };
 
   const icons = {
@@ -901,7 +930,10 @@ function StatusBadge({ status }: { status: 'pending' | 'confirmed' | 'declined' 
   };
 
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full ${styles[status]}`}>
+    <span className={cn(
+      "inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full",
+      styles[status]
+    )}>
       {icons[status]}
       {labels[status]}
     </span>

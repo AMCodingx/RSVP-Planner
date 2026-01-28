@@ -4,11 +4,12 @@ import { useAuth } from '../../features/auth';
 import { Sidebar } from './Sidebar';
 
 /**
- * AppLayout - Main application layout with sidebar
+ * AppLayout - Main application layout with romantic sidebar
  *
  * Features:
  * - Responsive sidebar with collapse toggle
- * - Background auth state handling
+ * - Full-width content area
+ * - Warm romantic background
  * - Clean user info display in sidebar
  */
 export function AppLayout() {
@@ -20,7 +21,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen">
       <Sidebar
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={toggleSidebar}
@@ -30,10 +31,10 @@ export function AppLayout() {
 
       <div
         className={`transition-all duration-300 ease-in-out min-h-screen ${
-          isSidebarCollapsed ? 'lg:ml-16' : 'lg:ml-72'
+          isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-72'
         }`}
       >
-        <main className="min-h-screen pr-6">
+        <main className="min-h-screen w-full">
           <Outlet />
         </main>
       </div>

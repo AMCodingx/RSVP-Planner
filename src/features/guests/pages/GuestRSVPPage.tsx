@@ -141,14 +141,37 @@ export function GuestRSVPPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-white to-rose-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
-      <div className="w-full max-w-lg">
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6"
+      style={{
+        background: 'linear-gradient(135deg, rgb(252 248 243) 0%, rgb(255 250 245) 25%, rgb(250 245 240) 50%, rgb(255 250 245) 75%, rgb(252 248 243) 100%)',
+        backgroundAttachment: 'fixed'
+      }}>
+      {/* Decorative background elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full opacity-30"
+          style={{ background: 'radial-gradient(circle, rgb(200 150 130 / 0.3) 0%, transparent 70%)' }} />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full opacity-30"
+          style={{ background: 'radial-gradient(circle, rgb(200 130 130 / 0.2) 0%, transparent 70%)' }} />
+        <div className="absolute top-1/4 left-10 w-4 h-4 rounded-full opacity-20"
+          style={{ background: 'rgb(200 150 130)' }} />
+        <div className="absolute bottom-1/3 right-20 w-3 h-3 rounded-full opacity-20"
+          style={{ background: 'rgb(200 130 130)' }} />
+        <div className="absolute top-1/2 right-1/4 w-2 h-2 rounded-full opacity-30"
+          style={{ background: 'rgb(200 150 130)' }} />
+      </div>
+
+      <div className="w-full max-w-xl relative z-10">
+        <div className="romantic-card overflow-hidden">
           <RsvpHeader />
-          <div className="p-8">
+          <div className="p-6 sm:p-8">
             {renderContent()}
           </div>
         </div>
+        
+        {/* Footer */}
+        <p className="text-center text-xs text-stone-400 mt-6">
+          Made with <span className="text-rose-400">♥</span> for your special day
+        </p>
       </div>
     </div>
   );

@@ -33,6 +33,7 @@ export default defineSchema({
     rsvpCodeHash: v.string(),
     qrCodeUrl: v.optional(v.string()),
     invitedByUserId: v.optional(v.string()),
+    newsletterEnabled: v.optional(v.boolean()),
     createdAt: v.number(),
     userId: v.optional(v.string()),
   })
