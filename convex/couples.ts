@@ -1,0 +1,129 @@
+import { v } from "convex/values";
+import { query, mutation } from "./_generated/server";
+import { authComponent } from "./auth";
+
+export const getAll = query({
+  handler: async (ctx) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const userId = user?._id;
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+    return await ctx.db
+      .query("couples")
+      .withIndex("by_user_id", (q) => q.eq("userId", userId))
+      .order("desc")
+      .take(1000);
+  },
+});
+
+export const getById = query({
+  args: { id: v.id("couples") },
+  handler: async (ctx, args) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const userId = user?._id;
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+    const couple = await ctx.db.get(args.id);
+    if (!couple || couple.userId !== userId) {
+      return null;
+    }
+    return couple;
+  },
+});
+
+export const getByAuthUserId = query({
+  args: { authUserId: v.string() },
+  handler: async (ctx, args) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const userId = user?._id;
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+    return await ctx.db
+      .query("couples")
+      .withIndex("by_user_id", (q) => q.eq("userId", userId))
+      .filter((q) => q.eq(q.field("authUserId"), args.authUserId))
+      .first();
+  },
+});
+
+export const create = mutation({
+  args: {
+    partner1FirstName: v.string(),
+    partner1LastName: v.string(),
+    partner2FirstName: v.string(),
+    partner2LastName: v.string(),
+    weddingDate: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const userId = user?._id;
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+    return await ctx.db.insert("couples", {
+      ...args,
+      authUserId: userId,
+      createdAt: Date.now(),
+      userId,
+    });
+  },
+});
+
+export const update = mutation({
+  args: {
+    id: v.id("couples"),
+    partner1FirstName: v.optional(v.string()),
+    partner1LastName: v.optional(v.string()),
+    partner2FirstName: v.optional(v.string()),
+    partner2LastName: v.optional(v.string()),
+    weddingDate: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const userId = user?._id;
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+    const existing = await ctx.db.get(args.id);
+    if (!existing || existing.userId !== userId) {
+      throw new Error("Couple not found");
+    }
+    const { id, ...updates } = args;
+    await ctx.db.patch(id, updates);
+    return await ctx.db.get(id);
+  },
+});
+
+export const remove = mutation({
+  args: { id: v.id("couples") },
+  handler: async (ctx, args) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const userId = user?._id;
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+    const existing = await ctx.db.get(args.id);
+    if (!existing || existing.userId !== userId) {
+      throw new Error("Couple not found");
+    }
+    await ctx.db.delete(args.id);
+  },
+});
+
+export const getCount = query({
+  handler: async (ctx) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const userId = user?._id;
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+    const couples = await ctx.db
+      .query("couples")
+      .withIndex("by_user_id", (q) => q.eq("userId", userId))
+      .collect();
+    return couples.length;
+  },
+});

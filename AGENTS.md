@@ -1,100 +1,147 @@
 # AGENTS.md
 
 ## Project Overview
-Wedding RSVP Planning Application - A comprehensive guest management system for planning your wedding with automated RSVP tracking through QR codes.
-
-## Features
-- Login screen for wedding planners
-- Guest management and tracking
-- QR code generation for guests
-- Automated RSVP status updates
-- Real-time guest status monitoring
-
+Wedding RSVP Planning Application - A comprehensive guest management system with automated RSVP tracking through QR codes.
 
 ## Tech Stack
-- **Frontend**: React with TypeScript
-- **UI Components**: shadcn/ui
-- **Backend/Database**: Supabase
+- **Frontend**: React 19 with TypeScript
+- **Backend/Database**: Convex (real-time database)
+- **Authentication**: Better Auth with Convex integration
 - **Build Tool**: Vite
 - **Styling**: Tailwind CSS
 
-## Development Rules
+## Architecture
 
-### Code Quality Standards
-- **Clean Code**: No comments in code - use descriptive naming instead
-- **Naming**: All variables, functions, and classes must be self-documenting
-- **Principles**: Follow SOLID, DRY, and KISS principles strictly
-- **Database Schema**: No `updated_at` columns - keep it simple with only `created_at` for timestamps
-
-### Architecture Pattern
-Follow the three-layer architecture pattern:
-```
-Storage → Service → UI
-```
-
-#### Layer Responsibilities
-1. **Storage Layer** 
-   - Contains DTOs (Data Transfer Objects)
-   - Direct interaction with Supabase
-   - Raw data management
-
-2. **Service Layer**
-   - Maps DTOs to Models
-   - Business logic implementation
-   - Data transformation and validation
-
-3. **UI Layer**
-   - Contains Models for frontend use
-   - React components and user interactions
-   - Presentation logic only
-
-### Supabase Integration
-- Use centralized `client.ts` for all Supabase interactions
-- All database operations must go through the storage layer
-- Environment variables for configuration
-
-### File Structure Guidelines
+### Enterprise Feature-Based Architecture
 ```
 src/
-├── storage/
-│   ├── client.ts
-│   ├── dto/
-│   └── repositories/
-├── services/
-│   ├── mappers/
-│   └── business-logic/
-├── ui/
-│   ├── models/
-│   ├── components/
-│   └── pages/
+├── app/                    # App-level setup
+│   ├── components/         # App shell components (Sidebar, Layout)
+│   ├── providers/          # App providers composition
+│   └── router/             # Route definitions
+├── features/               # FEATURE-BASED MODULES (Clean Architecture)
+│   ├── auth/               # Authentication feature
+│   │   ├── hooks/          # useAuth, useSession
+│   │   ├── pages/          # LoginPage
+│   │   ├── providers/      # AuthProvider
+│   │   ├── types/          # Auth types
+│   │   └── index.ts        # Public API
+│   ├── guests/             # Guest management feature
+│   │   ├── components/     # GuestTable, GuestStatusBadge
+│   │   ├── hooks/          # useGuests, useGuestFilters
+│   │   ├── pages/          # GuestsPage, GuestRSVPPage
+│   │   ├── types/          # Guest, RsvpStatus
+│   │   └── index.ts        # Public API
+│   ├── groups/             # Group management feature
+│   ├── addresses/          # Address management feature
+│   ├── couples/            # Couple management feature
+│   ├── venues/             # Venue management feature
+│   └── dashboard/          # Dashboard feature
+├── shared/                 # Shared resources
+│   ├── components/         # UI primitives (if any)
+│   ├── hooks/              # Shared hooks (useDebounce)
+│   ├── lib/                # Utilities (cn, formatters)
+│   └── types/              # Shared types
+└── main.tsx
 ```
 
-## Environment Configuration
-Create `.env` file with:
+### Key Principles
+
+1. **Feature-Based Organization**: Each feature is self-contained with its own components, hooks, types, and pages.
+
+2. **Public API Pattern**: Each feature exports only what should be public through `index.ts`:
+   ```typescript
+   // features/guests/index.ts
+   export { useGuests, useGuestFilters } from './hooks';
+   export type { Guest, RsvpStatus } from './types';
+   ```
+
+3. **Custom Hooks for Data Fetching**: Convex queries/mutations are wrapped in feature-specific hooks:
+   ```typescript
+   // features/guests/hooks/useGuests.ts
+   export function useGuests() {
+     const guests = useQuery(api.guests.getAll);
+     const createGuest = useMutation(api.guests.create);
+     // ... returns clean interface
+   }
+   ```
+
+4. **No Direct Convex Imports in UI**: Components use feature hooks, not Convex directly.
+
+5. **Barrel Exports**: Clean import paths:
+   ```typescript
+   import { useGuests } from '@/features/guests';
+   import { useAuth } from '@/features/auth';
+   ```
+
+## Data Flow
+
 ```
-VITE_SUPABASE_URL=https://egqavhucbygironwnhvn.supabase.co
-VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY=sb_publishable_2aheSbxDH6AZZsaQJmccTA_LqZmwoL3
+Convex DB → Feature Hooks → Components → UI
+                ↑
+          Custom business logic,
+          filtering, transformations
 ```
 
-## Development Workflow
-1. Design database schema in Supabase
-2. Create DTOs for data structures
-3. Implement repository pattern for data access
-4. Build service layer with mappers
-5. Create UI models and components
-6. Implement user interface
+## Naming Conventions
 
-## Key Features to Implement
-- [ ] Authentication system
-- [ ] Guest management CRUD operations
-- [ ] QR code generation per guest
-- [ ] RSVP tracking and status updates
-- [ ] Dashboard for wedding planners
-- [ ] Guest response analytics
+- **Components**: PascalCase (e.g., `GuestOverviewTable.tsx`)
+- **Hooks**: camelCase with `use` prefix (e.g., `useGuestFilters.ts`)
+- **Types**: PascalCase (e.g., `Guest`, `RsvpStatus`)
+- **Utils**: camelCase (e.g., `cn.ts`, `formatDate.ts`)
 
-## Success Criteria
-- Seamless guest management experience
-- Automated RSVP process via QR codes
-- Real-time status updates
-- Clean, maintainable codebase
-- Responsive design for all devices
+## Clean Code Guidelines
+
+### Functions
+- Max 20 lines per function
+- Single responsibility
+- Max 3 parameters (use object for more)
+- No boolean flags (split into multiple functions)
+
+### Components
+- Small, focused components
+- Props interface defined
+- No business logic in UI components (use hooks)
+- Self-documenting names
+
+### Imports (Ordered)
+1. External libraries (React, lucide-react)
+2. Feature imports (`@/features/*`)
+3. Shared imports (`@/shared/*`)
+4. Relative imports (only within same feature)
+
+## Getting Started
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+2. Set up environment:
+   ```bash
+   npx convex dev
+   npx convex env set BETTER_AUTH_SECRET=$(openssl rand -base64 32)
+   npx convex env set SITE_URL http://localhost:5173
+   cp .env.local .env
+   ```
+
+3. Start development:
+   ```bash
+   npm run dev
+   ```
+
+## Available Scripts
+
+- `npm run dev` - Start dev server
+- `npm run build` - Build for production
+- `npm run lint` - Run ESLint
+- `npm run typecheck` - Run TypeScript check
+
+## Deployment
+
+```bash
+npx convex deploy
+npm run build
+```
+
+Deploy frontend to Netlify/Vercel with `dist` folder.
