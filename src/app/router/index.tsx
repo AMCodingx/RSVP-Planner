@@ -7,7 +7,7 @@ import { GuestsPage } from '../../features/guests/pages/GuestsPage';
 import { VenuePage } from '../../features/venues/pages/VenuePage';
 import { VenueEditPage } from '../../features/venues/pages/VenueEditPage';
 import { CoupleManagementPage } from '../../features/couples/pages/CoupleManagementPage';
-import { GuestRSVPPage } from '../../features/guests/pages/GuestRSVPPage';
+import { WeddingInvitationPage } from '../../features/guests/pages/WeddingInvitationPage';
 import { AppLayout } from '../components/AppLayout';
 
 /**
@@ -32,8 +32,8 @@ export function AppRouter() {
           } 
         />
         
-        {/* Truly Public - Guest RSVP (no auth required) */}
-        <Route path="/rsvp/:token" element={<GuestRSVPPage />} />
+        {/* Truly Public - Wedding Invitation & RSVP (no auth required) */}
+        <Route path="/rsvp" element={<WeddingInvitationPage />} />
         
         {/* Protected Routes - Require Authentication */}
         <Route

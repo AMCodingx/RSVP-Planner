@@ -17,6 +17,10 @@ export interface Guest {
   specialNotes?: string;
   createdAt: number;
   userId?: string;
+  isPrimaryContact?: boolean;
+  dietaryRestrictions?: string;
+  songRequest?: string;
+  messageToCouple?: string;
 }
 
 export interface CreateGuestInput {
@@ -28,6 +32,7 @@ export interface CreateGuestInput {
   groupId?: Id<'groups'>;
   invitedBy?: string;
   specialNotes?: string;
+  isPrimaryContact?: boolean;
 }
 
 export interface UpdateGuestInput {
@@ -41,6 +46,10 @@ export interface UpdateGuestInput {
   rsvpStatus?: RsvpStatus;
   invitedBy?: string;
   specialNotes?: string;
+  isPrimaryContact?: boolean;
+  dietaryRestrictions?: string;
+  songRequest?: string;
+  messageToCouple?: string;
 }
 
 export interface GuestFilters {
@@ -55,4 +64,49 @@ export interface GuestStats {
   declined: number;
   adults: number;
   children: number;
+}
+
+// Group-related types
+export interface InvitationGroup {
+  _id: Id<'groups'>;
+  _creationTime: number;
+  name: string;
+  addressId?: Id<'addresses'>;
+  rsvpCode: string;
+  rsvpToken: string;
+  qrCodeUrl?: string;
+  invitedByUserId?: string;
+  createdAt: number;
+  userId?: string;
+}
+
+export interface CreateGroupInput {
+  name: string;
+  addressId?: Id<'addresses'>;
+  invitedByUserId?: string;
+}
+
+export interface CreateGroupWithGuestsInput {
+  groupName: string;
+  addressId?: Id<'addresses'>;
+  invitedByUserId?: string;
+  guests: Array<{
+    firstName: string;
+    lastName: string;
+    email?: string;
+    phone?: string;
+    ageCategory: AgeCategory;
+    isPrimaryContact?: boolean;
+  }>;
+}
+
+export interface GroupWithGuests extends InvitationGroup {
+  guests: Guest[];
+  address?: {
+    streetAddress: string;
+    houseNumber?: string;
+    postalCode: string;
+    city: string;
+    country: string;
+  } | null;
 }

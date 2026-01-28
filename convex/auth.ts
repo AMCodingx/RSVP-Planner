@@ -17,12 +17,10 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
-      disableSignUp: false, // Set to true after creating accounts
+      disableSignUp: false,
     },
     plugins: [
-      // The cross domain plugin is required for client side frameworks
       crossDomain({ siteUrl }),
-      // The Convex plugin is required for Convex compatibility
       convex({ authConfig }),
     ],
   });
@@ -33,6 +31,25 @@ export const getCurrentUser = query({
   handler: async (ctx) => {
     try {
       return await authComponent.getAuthUser(ctx);
+    } catch {
+      return null;
+    }
+  },
+});
+
+export const getCurrentCouple = query({
+  args: {},
+  handler: async (ctx) => {
+    try {
+      const user = await authComponent.getAuthUser(ctx);
+      if (!user) return null;
+      
+      const couples = await ctx.db
+        .query("couples")
+        .withIndex("by_auth_user_id", (q) => q.eq("authUserId", user._id))
+        .collect();
+      
+      return couples[0] || null;
     } catch {
       return null;
     }

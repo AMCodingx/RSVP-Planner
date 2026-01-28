@@ -10,4 +10,8 @@ export type {
   GuestStats,
   RsvpStatus,
   AgeCategory,
+  InvitationGroup,
+  CreateGroupInput,
+  CreateGroupWithGuestsInput,
+  GroupWithGuests,
 } from './types';

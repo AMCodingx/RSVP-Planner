@@ -59,6 +59,7 @@ export const create = mutation({
     groupId: v.optional(v.id("groups")),
     invitedBy: v.optional(v.string()),
     specialNotes: v.optional(v.string()),
+    isPrimaryContact: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx);
@@ -87,6 +88,10 @@ export const update = mutation({
     rsvpStatus: v.optional(v.union(v.literal("pending"), v.literal("confirmed"), v.literal("declined"))),
     invitedBy: v.optional(v.string()),
     specialNotes: v.optional(v.string()),
+    isPrimaryContact: v.optional(v.boolean()),
+    dietaryRestrictions: v.optional(v.string()),
+    songRequest: v.optional(v.string()),
+    messageToCouple: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx);
@@ -137,5 +142,66 @@ export const updateRsvpStatus = mutation({
     }
     await ctx.db.patch(args.id, { rsvpStatus: args.rsvpStatus });
     return await ctx.db.get(args.id);
+  },
+});
+
+export const submitRsvpPublic = mutation({
+  args: {
+    token: v.string(),
+    updates: v.array(v.object({
+      guestId: v.id("guests"),
+      status: v.union(v.literal("pending"), v.literal("confirmed"), v.literal("declined")),
+      dietaryRestrictions: v.optional(v.string()),
+      songRequest: v.optional(v.string()),
+      messageToCouple: v.optional(v.string()),
+    })),
+    newsletterEmail: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const group = await ctx.db
+      .query("groups")
+      .withIndex("by_rsvp_token", (q) => q.eq("rsvpToken", args.token))
+      .first();
+    
+    if (!group) {
+      throw new Error("Invalid RSVP token");
+    }
+
+    const guestUpdates = [];
+    
+    for (const update of args.updates) {
+      const guest = await ctx.db.get(update.guestId);
+      
+      if (!guest || guest.groupId !== group._id) {
+        throw new Error("Invalid guest");
+      }
+
+      const previousStatus = guest.rsvpStatus;
+      
+      await ctx.db.patch(update.guestId, {
+        rsvpStatus: update.status,
+        dietaryRestrictions: update.dietaryRestrictions,
+        songRequest: update.songRequest,
+        messageToCouple: update.messageToCouple,
+      });
+
+      guestUpdates.push({
+        guestId: update.guestId,
+        previousStatus,
+        newStatus: update.status,
+        dietaryRestrictions: update.dietaryRestrictions,
+        songRequest: update.songRequest,
+        messageToCouple: update.messageToCouple,
+      });
+    }
+
+    await ctx.db.insert("rsvpSubmissions", {
+      groupId: group._id,
+      guestUpdates,
+      newsletterEmail: args.newsletterEmail,
+      submittedAt: Date.now(),
+    });
+
+    return { success: true };
   },
 });

@@ -14,6 +14,10 @@ export default defineSchema({
     specialNotes: v.optional(v.string()),
     createdAt: v.number(),
     userId: v.optional(v.string()),
+    isPrimaryContact: v.optional(v.boolean()),
+    dietaryRestrictions: v.optional(v.string()),
+    songRequest: v.optional(v.string()),
+    messageToCouple: v.optional(v.string()),
   })
     .index("by_group_id", ["groupId"])
     .index("by_rsvp_status", ["rsvpStatus"])
@@ -24,13 +28,18 @@ export default defineSchema({
   groups: defineTable({
     name: v.string(),
     addressId: v.optional(v.id("addresses")),
-    qrCodeGenerated: v.boolean(),
+    rsvpCode: v.string(),
+    rsvpToken: v.string(),
+    rsvpCodeHash: v.string(),
     qrCodeUrl: v.optional(v.string()),
+    invitedByUserId: v.optional(v.string()),
     createdAt: v.number(),
     userId: v.optional(v.string()),
   })
     .index("by_address_id", ["addressId"])
-    .index("by_user_id", ["userId"]),
+    .index("by_user_id", ["userId"])
+    .index("by_rsvp_code", ["rsvpCode"])
+    .index("by_rsvp_token", ["rsvpToken"]),
 
   addresses: defineTable({
     houseNumber: v.optional(v.string()),
@@ -68,4 +77,22 @@ export default defineSchema({
     userId: v.optional(v.string()),
   })
     .index("by_user_id", ["userId"]),
+
+  rsvpSubmissions: defineTable({
+    groupId: v.id("groups"),
+    guestUpdates: v.array(v.object({
+      guestId: v.id("guests"),
+      previousStatus: v.union(v.literal("pending"), v.literal("confirmed"), v.literal("declined")),
+      newStatus: v.union(v.literal("pending"), v.literal("confirmed"), v.literal("declined")),
+      dietaryRestrictions: v.optional(v.string()),
+      songRequest: v.optional(v.string()),
+      messageToCouple: v.optional(v.string()),
+    })),
+    newsletterEmail: v.optional(v.string()),
+    ipAddress: v.optional(v.string()),
+    userAgent: v.optional(v.string()),
+    submittedAt: v.number(),
+  })
+    .index("by_group_id", ["groupId"])
+    .index("by_submitted_at", ["submittedAt"]),
 });

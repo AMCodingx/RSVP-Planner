@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
 import { authComponent } from "./auth";
+import { generateRsvpCode, generateRsvpToken, hashRsvpCode, formatRsvpCode } from "./lib/rsvpCodes";
 
 export const getAll = query({
   handler: async (ctx) => {
@@ -33,11 +34,34 @@ export const getById = query({
   },
 });
 
+export const getByRsvpCode = query({
+  args: { code: v.string() },
+  handler: async (ctx, args) => {
+    const normalizedCode = args.code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const formattedCode = formatRsvpCode(normalizedCode);
+    
+    return await ctx.db
+      .query("groups")
+      .withIndex("by_rsvp_code", (q) => q.eq("rsvpCode", formattedCode))
+      .first();
+  },
+});
+
+export const getByRsvpToken = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("groups")
+      .withIndex("by_rsvp_token", (q) => q.eq("rsvpToken", args.token))
+      .first();
+  },
+});
+
 export const create = mutation({
   args: {
     name: v.string(),
     addressId: v.optional(v.id("addresses")),
-    qrCodeUrl: v.optional(v.string()),
+    invitedByUserId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx);
@@ -45,12 +69,77 @@ export const create = mutation({
     if (!userId) {
       throw new Error("Not authenticated");
     }
-    return await ctx.db.insert("groups", {
-      ...args,
-      qrCodeGenerated: false,
+
+    const rsvpCode = generateRsvpCode();
+    const rsvpToken = generateRsvpToken();
+    const rsvpCodeHash = hashRsvpCode(rsvpCode);
+
+    const groupId = await ctx.db.insert("groups", {
+      name: args.name,
+      addressId: args.addressId,
+      rsvpCode,
+      rsvpToken,
+      rsvpCodeHash,
+      qrCodeUrl: undefined,
+      invitedByUserId: args.invitedByUserId,
       createdAt: Date.now(),
       userId,
     });
+
+    return { groupId, rsvpCode };
+  },
+});
+
+export const createWithGuests = mutation({
+  args: {
+    groupName: v.string(),
+    addressId: v.optional(v.id("addresses")),
+    invitedByUserId: v.optional(v.string()),
+    guests: v.array(v.object({
+      firstName: v.string(),
+      lastName: v.string(),
+      email: v.optional(v.string()),
+      phone: v.optional(v.string()),
+      ageCategory: v.union(v.literal("adult"), v.literal("child")),
+      isPrimaryContact: v.optional(v.boolean()),
+    })),
+  },
+  handler: async (ctx, args) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const userId = user?._id;
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+
+    const rsvpCode = generateRsvpCode();
+    const rsvpToken = generateRsvpToken();
+    const rsvpCodeHash = hashRsvpCode(rsvpCode);
+
+    const groupId = await ctx.db.insert("groups", {
+      name: args.groupName,
+      addressId: args.addressId,
+      rsvpCode,
+      rsvpToken,
+      rsvpCodeHash,
+      qrCodeUrl: undefined,
+      invitedByUserId: args.invitedByUserId,
+      createdAt: Date.now(),
+      userId,
+    });
+
+    const guestIds: string[] = [];
+    for (const guestData of args.guests) {
+      const guestId = await ctx.db.insert("guests", {
+        ...guestData,
+        groupId,
+        rsvpStatus: "pending",
+        createdAt: Date.now(),
+        userId,
+      });
+      guestIds.push(guestId);
+    }
+
+    return { groupId, rsvpCode, guestIds };
   },
 });
 
@@ -59,8 +148,8 @@ export const update = mutation({
     id: v.id("groups"),
     name: v.optional(v.string()),
     addressId: v.optional(v.id("addresses")),
-    qrCodeGenerated: v.optional(v.boolean()),
     qrCodeUrl: v.optional(v.string()),
+    invitedByUserId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx);
@@ -90,6 +179,16 @@ export const remove = mutation({
     if (!existing || existing.userId !== userId) {
       throw new Error("Group not found");
     }
+    
+    const guests = await ctx.db
+      .query("guests")
+      .withIndex("by_group_id", (q) => q.eq("groupId", args.id))
+      .collect();
+    
+    for (const guest of guests) {
+      await ctx.db.delete(guest._id);
+    }
+    
     await ctx.db.delete(args.id);
   },
 });
@@ -132,5 +231,66 @@ export const getGroupWithGuests = query({
     const address = group.addressId ? await ctx.db.get(group.addressId) : null;
 
     return { ...group, guests, address };
+  },
+});
+
+export const getGroupWithGuestsPublic = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    const group = await ctx.db
+      .query("groups")
+      .withIndex("by_rsvp_token", (q) => q.eq("rsvpToken", args.token))
+      .first();
+    
+    if (!group) {
+      return null;
+    }
+
+    const guests = await ctx.db
+      .query("guests")
+      .withIndex("by_group_id", (q) => q.eq("groupId", group._id))
+      .collect();
+
+    return {
+      group: {
+        _id: group._id,
+        name: group.name,
+        rsvpCode: group.rsvpCode,
+      },
+      guests: guests.map(g => ({
+        _id: g._id,
+        firstName: g.firstName,
+        lastName: g.lastName,
+        rsvpStatus: g.rsvpStatus,
+        ageCategory: g.ageCategory,
+      })),
+    };
+  },
+});
+
+export const verifyRsvpCode = query({
+  args: { code: v.string() },
+  handler: async (ctx, args) => {
+    const formattedCode = formatRsvpCode(args.code);
+    
+    const group = await ctx.db
+      .query("groups")
+      .withIndex("by_rsvp_code", (q) => q.eq("rsvpCode", formattedCode))
+      .first();
+    
+    if (!group) {
+      return null;
+    }
+
+    const guests = await ctx.db
+      .query("guests")
+      .withIndex("by_group_id", (q) => q.eq("groupId", group._id))
+      .collect();
+
+    return {
+      token: group.rsvpToken,
+      groupName: group.name,
+      guestCount: guests.length,
+    };
   },
 });

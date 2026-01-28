@@ -16,6 +16,8 @@ import type * as dashboard from "../dashboard.js";
 import type * as groups from "../groups.js";
 import type * as guests from "../guests.js";
 import type * as http from "../http.js";
+import type * as lib_rsvpCodes from "../lib/rsvpCodes.js";
+import type * as rsvpSubmissions from "../rsvpSubmissions.js";
 import type * as venues from "../venues.js";
 
 import type {
@@ -33,6 +35,8 @@ declare const fullApi: ApiFromModules<{
   groups: typeof groups;
   guests: typeof guests;
   http: typeof http;
+  "lib/rsvpCodes": typeof lib_rsvpCodes;
+  rsvpSubmissions: typeof rsvpSubmissions;
   venues: typeof venues;
 }>;
 

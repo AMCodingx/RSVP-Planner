@@ -1,7 +1,7 @@
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../../../convex/_generated/api';
 import type { Id } from '../../../../convex/_generated/dataModel';
-import type { Address, CreateAddressInput, UpdateAddressInput } from '../types';
+import type { Address, CreateAddressInput } from '../types';
 
 export function useAddresses() {
   const addresses = useQuery(api.addresses.getAll) as Address[] | undefined;
@@ -13,9 +13,9 @@ export function useAddresses() {
     addresses,
     isLoading: addresses === undefined,
     createAddress: async (input: CreateAddressInput): Promise<Id<'addresses'>> => {
-      return createAddress(input);
+      return createAddress(input) as Promise<Id<'addresses'>>;
     },
-    updateAddress: async (input: UpdateAddressInput) => {
+    updateAddress: async (input: { id: Id<'addresses'> } & Partial<CreateAddressInput>) => {
       const { id, ...updates } = input;
       return updateAddress({ id, ...updates });
     },

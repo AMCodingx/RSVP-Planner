@@ -1,21 +1,31 @@
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '../../../../convex/_generated/api';
 import type { Id } from '../../../../convex/_generated/dataModel';
-import type { Group, CreateGroupInput, UpdateGroupInput } from '../types';
+import type { 
+  InvitationGroup, 
+  CreateGroupInput, 
+  CreateGroupWithGuestsInput,
+  GroupWithGuests,
+  Guest 
+} from '../../guests/types';
 
 export function useGroups() {
-  const groups = useQuery(api.groups.getAll) as Group[] | undefined;
+  const groups = useQuery(api.groups.getAll) as InvitationGroup[] | undefined;
   const createGroup = useMutation(api.groups.create);
+  const createGroupWithGuests = useMutation(api.groups.createWithGuests);
   const updateGroup = useMutation(api.groups.update);
   const deleteGroup = useMutation(api.groups.remove);
 
   return {
     groups,
     isLoading: groups === undefined,
-    createGroup: async (input: CreateGroupInput): Promise<Id<'groups'>> => {
-      return createGroup(input);
+    createGroup: async (input: CreateGroupInput): Promise<{ groupId: string; rsvpCode: string }> => {
+      return createGroup(input) as Promise<{ groupId: string; rsvpCode: string }>;
     },
-    updateGroup: async (input: UpdateGroupInput) => {
+    createGroupWithGuests: async (input: CreateGroupWithGuestsInput): Promise<{ groupId: string; rsvpCode: string; guestIds: string[] }> => {
+      return createGroupWithGuests(input) as Promise<{ groupId: string; rsvpCode: string; guestIds: string[] }>;
+    },
+    updateGroup: async (input: { id: Id<'groups'> } & Partial<CreateGroupInput>) => {
       const { id, ...updates } = input;
       return updateGroup({ id, ...updates });
     },
@@ -26,7 +36,7 @@ export function useGroups() {
 }
 
 export function useGroup(id: Id<'groups'> | null) {
-  const group = useQuery(api.groups.getById, id ? { id } : 'skip') as Group | null | undefined;
+  const group = useQuery(api.groups.getById, id ? { id } : 'skip') as InvitationGroup | null | undefined;
   
   return {
     group,
@@ -35,15 +45,29 @@ export function useGroup(id: Id<'groups'> | null) {
 }
 
 export function useGroupWithGuests(id: Id<'groups'> | null) {
-  const result = useQuery(api.groups.getGroupWithGuests, id ? { id } : 'skip') as 
-    | (Group & { guests: unknown[]; address: unknown })
-    | null 
-    | undefined;
+  const result = useQuery(api.groups.getGroupWithGuests, id ? { id } : 'skip') as GroupWithGuests | null | undefined;
   
   return {
     group: result,
-    guests: result?.guests ?? [],
-    address: result?.address,
     isLoading: result === undefined,
+  };
+}
+
+export function useGroupGuests(groupId: Id<'groups'> | null) {
+  const guests = useQuery(api.groups.getGuestsInGroup, groupId ? { groupId } : 'skip') as Guest[] | undefined;
+  
+  return {
+    guests,
+    isLoading: guests === undefined,
+  };
+}
+
+export function useVerifyRsvpCode(code: string | null) {
+  const result = useQuery(api.groups.verifyRsvpCode, code ? { code } : 'skip');
+  
+  return {
+    verification: result,
+    isLoading: result === undefined,
+    isValid: !!result,
   };
 }

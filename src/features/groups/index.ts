@@ -1,4 +1,10 @@
 // Groups feature public API
 
-export { useGroups, useGroup, useGroupWithGuests } from './hooks/useGroups';
-export type { Group, CreateGroupInput, UpdateGroupInput } from './types';
+export { useGroups, useGroup, useGroupWithGuests, useGroupGuests, useVerifyRsvpCode } from './hooks/useGroups';
+
+export type {
+  InvitationGroup,
+  CreateGroupInput,
+  CreateGroupWithGuestsInput,
+  GroupWithGuests,
+} from '../guests/types';

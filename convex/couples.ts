@@ -63,6 +63,15 @@ export const create = mutation({
     if (!userId) {
       throw new Error("Not authenticated");
     }
+
+    // Validate both partners are set
+    if (!args.partner1FirstName.trim() || !args.partner1LastName.trim()) {
+      throw new Error("Partner 1 first and last name are required");
+    }
+    if (!args.partner2FirstName.trim() || !args.partner2LastName.trim()) {
+      throw new Error("Partner 2 first and last name are required");
+    }
+
     return await ctx.db.insert("couples", {
       ...args,
       authUserId: userId,
