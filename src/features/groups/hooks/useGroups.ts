@@ -6,7 +6,8 @@ import type {
   CreateGroupInput, 
   CreateGroupWithGuestsInput,
   GroupWithGuests,
-  Guest 
+  Guest,
+  AgeCategory 
 } from '../../guests/types';
 
 export function useGroups() {
@@ -14,6 +15,7 @@ export function useGroups() {
   const createGroup = useMutation(api.groups.create);
   const createGroupWithGuests = useMutation(api.groups.createWithGuests);
   const updateGroup = useMutation(api.groups.update);
+  const updateGroupWithGuests = useMutation(api.groups.updateWithGuests);
   const deleteGroup = useMutation(api.groups.remove);
 
   return {
@@ -28,6 +30,23 @@ export function useGroups() {
     updateGroup: async (input: { id: Id<'groups'> } & Partial<CreateGroupInput>) => {
       const { id, ...updates } = input;
       return updateGroup({ id, ...updates });
+    },
+    updateGroupWithGuests: async (input: {
+      groupId: Id<'groups'>;
+      groupName: string;
+      addressId?: Id<'addresses'>;
+      invitedByUserId?: string;
+      guests: Array<{
+        id?: Id<'guests'>;
+        firstName: string;
+        lastName: string;
+        email?: string;
+        phone?: string;
+        ageCategory: AgeCategory;
+        isPrimaryContact?: boolean;
+      }>;
+    }) => {
+      return updateGroupWithGuests(input);
     },
     deleteGroup: async (id: Id<'groups'>) => {
       return deleteGroup({ id });

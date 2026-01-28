@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Search, Users, UserCheck, UserX, Clock, Plus, FileSpreadsheet, Trash2, QrCode, Mail } from 'lucide-react';
+import { Search, Users, UserCheck, UserX, Clock, Plus, FileSpreadsheet, Trash2, QrCode, Mail, Copy, Check, Pencil, Edit3 } from 'lucide-react';
 import { useGuests } from '../hooks/useGuests';
 import { useGroups } from '../../groups';
 import { useAddresses } from '../../addresses';
@@ -9,17 +9,22 @@ import { useGuestFilters } from '../hooks/useGuestFilters';
 import { GuestEmptyState } from './GuestEmptyState';
 import { GuestStatsCard } from './GuestStatsCard';
 import { AddGroupWizard } from './AddGroupWizard';
+import { EditGroupModal } from './EditGroupModal';
 import type { Guest, AgeCategory } from '../types';
 import type { Id } from '../../../../convex/_generated/dataModel';
 
 export function GuestOverviewTable() {
   const { guests, isLoading } = useGuests();
-  const { groups, createGroupWithGuests, deleteGroup } = useGroups();
-  const { createAddress } = useAddresses();
+  const { groups, createGroupWithGuests, deleteGroup, updateGroup, updateGroupWithGuests } = useGroups();
+  const { createAddress, updateAddress } = useAddresses();
   const { couple } = useCurrentCouple();
   const { searchTerm, setSearchTerm, statusFilter, setStatusFilter, filteredGuests, stats } =
     useGuestFilters(guests);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [editingGroup, setEditingGroup] = useState<{
+    group: { _id: Id<'groups'>; name: string; addressId?: Id<'addresses'>; invitedByUserId?: string };
+    guests: Guest[];
+  } | null>(null);
 
   const handleCreateGroup = useCallback(
     async (data: {
@@ -74,6 +79,50 @@ export function GuestOverviewTable() {
     [deleteGroup]
   );
 
+  const handleUpdateGroupName = useCallback(
+    async (groupId: Id<'groups'>, newName: string) => {
+      if (!newName.trim()) return;
+      await updateGroup({ id: groupId, name: newName.trim() });
+    },
+    [updateGroup]
+  );
+
+  const handleEditGroup = useCallback((group: { _id: Id<'groups'>; name: string; addressId?: Id<'addresses'>; invitedByUserId?: string }) => {
+    const groupGuests = guests?.filter(g => g.groupId === group._id) || [];
+    setEditingGroup({
+      group,
+      guests: groupGuests,
+    });
+  }, [guests]);
+
+  const handleUpdateGroup = useCallback(
+    async (data: {
+      groupId: Id<'groups'>;
+      groupName: string;
+      addressId?: Id<'addresses'>;
+      invitedByUserId?: string;
+      guests: Array<{
+        id?: Id<'guests'>;
+        firstName: string;
+        lastName: string;
+        email?: string;
+        phone?: string;
+        ageCategory: AgeCategory;
+        isPrimaryContact?: boolean;
+      }>;
+    }) => {
+      await updateGroupWithGuests(data);
+    },
+    [updateGroupWithGuests]
+  );
+
+  const handleUpdateGroupAddress = useCallback(
+    async (id: Id<'addresses'>, address: { streetAddress?: string; houseNumber?: string; postalCode?: string; city?: string; country?: string }) => {
+      await updateAddress({ id, ...address });
+    },
+    [updateAddress]
+  );
+
   const handleExportPostNl = useCallback(() => {
     if (!groups) return;
     
@@ -124,7 +173,19 @@ export function GuestOverviewTable() {
 
       <StatsRow stats={stats} />
 
-      <GroupTable groups={groups || []} guests={guests || []} onDeleteGroup={handleDeleteGroup} />
+      <GroupTable 
+        groups={(groups || []).map(g => ({ 
+          _id: g._id, 
+          name: g.name, 
+          rsvpCode: g.rsvpCode,
+          addressId: g.addressId,
+          invitedByUserId: g.invitedByUserId,
+        }))} 
+        guests={guests || []} 
+        onDeleteGroup={handleDeleteGroup} 
+        onUpdateGroupName={handleUpdateGroupName}
+        onEditGroup={handleEditGroup}
+      />
 
       {filteredGuests.length === 0 && guests && guests.length > 0 && (
         <div className="text-center py-8">
@@ -141,6 +202,17 @@ export function GuestOverviewTable() {
         onClose={() => setIsWizardOpen(false)}
         onSubmit={handleCreateGroup}
         onCreateAddress={handleCreateAddress}
+        partnerNames={partnerNames}
+      />
+
+      <EditGroupModal
+        isOpen={!!editingGroup}
+        onClose={() => setEditingGroup(null)}
+        group={editingGroup?.group || null}
+        groupGuests={editingGroup?.guests || []}
+        onUpdateGroup={handleUpdateGroup}
+        onCreateAddress={handleCreateAddress}
+        onUpdateAddress={handleUpdateGroupAddress}
         partnerNames={partnerNames}
       />
     </div>
@@ -223,18 +295,128 @@ function StatsRow({
   );
 }
 
+function RsvpCodeCell({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
+  return (
+    <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-lg group">
+      <QrCode className="h-4 w-4 text-gray-500" />
+      <span className="text-sm font-mono font-medium text-gray-900 dark:text-white">
+        {code}
+      </span>
+      <button
+        onClick={handleCopy}
+        className="p-1 text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+        title={copied ? 'Copied!' : 'Copy code'}
+      >
+        {copied ? (
+          <Check className="h-3.5 w-3.5 text-green-500" />
+        ) : (
+          <Copy className="h-3.5 w-3.5" />
+        )}
+      </button>
+    </div>
+  );
+}
+
+function EditableGroupName({
+  groupId,
+  name,
+  onSave,
+}: {
+  groupId: Id<'groups'>;
+  name: string;
+  onSave: (id: Id<'groups'>, newName: string) => void;
+}) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editValue, setEditValue] = useState(name);
+
+  const handleSave = () => {
+    if (editValue.trim() && editValue.trim() !== name) {
+      onSave(groupId, editValue.trim());
+    }
+    setIsEditing(false);
+  };
+
+  const handleCancel = () => {
+    setEditValue(name);
+    setIsEditing(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSave();
+    } else if (e.key === 'Escape') {
+      handleCancel();
+    }
+  };
+
+  if (isEditing) {
+    return (
+      <div className="flex items-center gap-2">
+        <input
+          type="text"
+          value={editValue}
+          onChange={(e) => setEditValue(e.target.value)}
+          onKeyDown={handleKeyDown}
+          onBlur={handleSave}
+          autoFocus
+          className="px-2 py-1 text-sm border border-rose-300 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+        />
+        <button
+          onClick={handleSave}
+          className="p-1 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded"
+        >
+          <Check className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2 group">
+      <span className="text-sm font-semibold text-gray-900 dark:text-white">
+        {name}
+      </span>
+      <button
+        onClick={() => setIsEditing(true)}
+        className="p-1 text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded opacity-0 group-hover:opacity-100 transition-all"
+        title="Edit group name"
+      >
+        <Pencil className="h-3 w-3" />
+      </button>
+    </div>
+  );
+}
+
 function GroupTable({
   groups,
   guests,
   onDeleteGroup,
+  onUpdateGroupName,
+  onEditGroup,
 }: {
   groups: Array<{
     _id: Id<'groups'>;
     name: string;
     rsvpCode: string;
+    addressId?: Id<'addresses'>;
+    invitedByUserId?: string;
   }>;
   guests: Guest[];
   onDeleteGroup: (id: Id<'groups'>) => void;
+  onUpdateGroupName: (id: Id<'groups'>, newName: string) => void;
+  onEditGroup: (group: { _id: Id<'groups'>; name: string; addressId?: Id<'addresses'>; invitedByUserId?: string }) => void;
 }) {
   if (groups.length === 0) return null;
 
@@ -272,20 +454,17 @@ function GroupTable({
               return (
                 <tr key={group._id} className="hover:bg-gray-50/80 dark:hover:bg-gray-700/50">
                   <td className="px-6 py-4">
-                    <div className="text-sm font-semibold text-gray-900 dark:text-white">
-                      {group.name}
-                    </div>
+                    <EditableGroupName
+                      groupId={group._id}
+                      name={group.name}
+                      onSave={onUpdateGroupName}
+                    />
                     <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                       {groupGuests.length} {groupGuests.length === 1 ? 'person' : 'people'}
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-lg">
-                      <QrCode className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm font-mono font-medium text-gray-900 dark:text-white">
-                        {group.rsvpCode}
-                      </span>
-                    </div>
+                    <RsvpCodeCell code={group.rsvpCode} />
                   </td>
                   <td className="px-6 py-4">
                     <div className="space-y-1">
@@ -322,8 +501,16 @@ function GroupTable({
                         </span>
                       )}
                       <button
+                        onClick={() => onEditGroup(group)}
+                        className="p-2 text-gray-600 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-all"
+                        title="Edit group"
+                      >
+                        <Edit3 className="h-4 w-4" />
+                      </button>
+                      <button
                         onClick={() => onDeleteGroup(group._id)}
                         className="p-2 text-gray-600 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all"
+                        title="Delete group"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

@@ -167,6 +167,91 @@ export const update = mutation({
   },
 });
 
+export const updateWithGuests = mutation({
+  args: {
+    groupId: v.id("groups"),
+    groupName: v.string(),
+    addressId: v.optional(v.id("addresses")),
+    invitedByUserId: v.optional(v.string()),
+    guests: v.array(v.object({
+      id: v.optional(v.id("guests")),
+      firstName: v.string(),
+      lastName: v.string(),
+      email: v.optional(v.string()),
+      phone: v.optional(v.string()),
+      ageCategory: v.union(v.literal("adult"), v.literal("child")),
+      isPrimaryContact: v.optional(v.boolean()),
+    })),
+  },
+  handler: async (ctx, args) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const userId = user?._id;
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+    
+    // Verify group ownership
+    const existingGroup = await ctx.db.get(args.groupId);
+    if (!existingGroup || existingGroup.userId !== userId) {
+      throw new Error("Group not found");
+    }
+    
+    // Update group
+    await ctx.db.patch(args.groupId, {
+      name: args.groupName,
+      addressId: args.addressId,
+      invitedByUserId: args.invitedByUserId,
+    });
+    
+    // Get existing guests
+    const existingGuests = await ctx.db
+      .query("guests")
+      .withIndex("by_group_id", (q) => q.eq("groupId", args.groupId))
+      .collect();
+    
+    const existingGuestIds = new Set(existingGuests.map(g => g._id));
+    const updatedGuestIds = new Set(args.guests.filter(g => g.id).map(g => g.id));
+    
+    // Delete guests that are no longer in the list
+    for (const existingGuest of existingGuests) {
+      if (!updatedGuestIds.has(existingGuest._id)) {
+        await ctx.db.delete(existingGuest._id);
+      }
+    }
+    
+    // Update or create guests
+    for (const guestData of args.guests) {
+      if (guestData.id && existingGuestIds.has(guestData.id)) {
+        // Update existing guest
+        await ctx.db.patch(guestData.id, {
+          firstName: guestData.firstName,
+          lastName: guestData.lastName,
+          email: guestData.email,
+          phone: guestData.phone,
+          ageCategory: guestData.ageCategory,
+          isPrimaryContact: guestData.isPrimaryContact,
+        });
+      } else {
+        // Create new guest
+        await ctx.db.insert("guests", {
+          firstName: guestData.firstName,
+          lastName: guestData.lastName,
+          email: guestData.email,
+          phone: guestData.phone,
+          ageCategory: guestData.ageCategory,
+          isPrimaryContact: guestData.isPrimaryContact,
+          groupId: args.groupId,
+          rsvpStatus: "pending",
+          createdAt: Date.now(),
+          userId,
+        });
+      }
+    }
+    
+    return await ctx.db.get(args.groupId);
+  },
+});
+
 export const remove = mutation({
   args: { id: v.id("groups") },
   handler: async (ctx, args) => {

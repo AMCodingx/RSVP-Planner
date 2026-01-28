@@ -1,10 +1,10 @@
 import { useState, useCallback } from 'react';
-import { X, UserPlus, Users, Home, Loader2, ChevronRight, ChevronLeft, Check, Trash2 } from 'lucide-react';
+import { X, UserPlus, Users, Home, Loader2, ChevronRight, ChevronLeft, Check, Trash2, Tag, Copy } from 'lucide-react';
 import { cn } from '../../../shared/lib/utils';
 import type { AgeCategory } from '../types';
 import type { Id } from '../../../../convex/_generated/dataModel';
 
-type WizardStep = 'type' | 'address' | 'guests' | 'settings' | 'success';
+type WizardStep = 'type' | 'address' | 'guests' | 'name' | 'settings' | 'success';
 
 type GroupType = 'single' | 'couple' | 'family';
 
@@ -59,6 +59,7 @@ export function AddGroupWizard({
     { id: '1', firstName: '', lastName: '', ageCategory: 'adult', isPrimaryContact: true },
   ]);
   const [invitedBy, setInvitedBy] = useState<string>('both');
+  const [groupName, setGroupName] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [createdGroup, setCreatedGroup] = useState<{ groupId: string; rsvpCode: string } | null>(null);
@@ -75,6 +76,7 @@ export function AddGroupWizard({
     });
     setGuests([{ id: '1', firstName: '', lastName: '', ageCategory: 'adult', isPrimaryContact: true }]);
     setInvitedBy('both');
+    setGroupName('');
     setError('');
     setCreatedGroup(null);
   }, []);
@@ -154,10 +156,17 @@ export function AddGroupWizard({
         }
         return true;
 
+      case 'name':
+        if (!groupName.trim()) {
+          setError('Group name is required');
+          return false;
+        }
+        return true;
+
       default:
         return true;
     }
-  }, [step, address, guests]);
+  }, [step, address, guests, groupName]);
 
   const initializeGuestsForType = useCallback((type: GroupType) => {
     switch (type) {
@@ -194,7 +203,8 @@ export function AddGroupWizard({
     const stepFlow: Record<WizardStep, WizardStep> = {
       type: 'address',
       address: 'guests',
-      guests: 'settings',
+      guests: 'name',
+      name: 'settings',
       settings: 'success',
       success: 'success',
     };
@@ -212,7 +222,8 @@ export function AddGroupWizard({
       type: 'type',
       address: 'type',
       guests: 'address',
-      settings: 'guests',
+      name: 'guests',
+      settings: 'name',
       success: 'success',
     };
 
@@ -232,12 +243,8 @@ export function AddGroupWizard({
         addressId = await onCreateAddress(address);
       }
 
-      const groupName = guests.length === 1
-        ? `${guests[0].lastName} Household`
-        : `The ${guests[0].lastName} Family`;
-
       const result = await onSubmit({
-        groupName,
+        groupName: groupName.trim(),
         addressId,
         invitedByUserId: invitedBy === 'both' ? undefined : invitedBy,
         guests: guests.map(({ id, ...rest }) => rest),
@@ -272,7 +279,7 @@ export function AddGroupWizard({
                 Add Invitation Group
               </h2>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Step {getStepNumber(step)} of 4
+                Step {getStepNumber(step)} of 5
               </p>
             </div>
           </div>
@@ -317,6 +324,16 @@ export function AddGroupWizard({
               onRemove={removeGuest}
               onUpdate={updateGuest}
               onSetPrimary={setPrimaryContact}
+            />
+          )}
+
+          {step === 'name' && (
+            <NameStep
+              groupName={groupName}
+              onChange={setGroupName}
+              suggestedName={guests.length === 1
+                ? `${guests[0]?.lastName || ''} Household`
+                : `The ${guests[0]?.lastName || ''} Family`}
             />
           )}
 
@@ -631,6 +648,65 @@ function GuestsStep({
   );
 }
 
+function NameStep({
+  groupName,
+  onChange,
+  suggestedName,
+}: {
+  groupName: string;
+  onChange: (value: string) => void;
+  suggestedName: string;
+}) {
+  const applySuggestion = () => {
+    onChange(suggestedName);
+  };
+
+  return (
+    <div className="space-y-4">
+      <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
+        What should we call this group?
+      </h3>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+          Group Name <span className="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          value={groupName}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="e.g., Smith Family or Johnson Household"
+          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+        />
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5">
+          This name will appear on invitations and in your guest list.
+        </p>
+      </div>
+
+      {suggestedName && suggestedName !== ' Household' && suggestedName !== 'The  Family' && (
+        <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-gray-200 dark:border-gray-600">
+          <div className="flex items-start gap-3">
+            <div className="p-2 bg-rose-100 dark:bg-rose-900/30 rounded-lg">
+              <Tag className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Suggestion: <span className="text-gray-900 dark:text-white">{suggestedName}</span>
+              </p>
+              <button
+                onClick={applySuggestion}
+                className="text-sm text-rose-600 hover:text-rose-700 font-medium"
+              >
+                Use this suggestion →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SettingsStep({
   invitedBy,
   onInvitedByChange,
@@ -697,6 +773,18 @@ function SuccessStep({
   rsvpCode: string;
   onClose: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(rsvpCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
   return (
     <div className="text-center py-8">
       <div className="w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -712,7 +800,23 @@ function SuccessStep({
         <p className="text-3xl font-mono font-bold text-rose-600 tracking-wider">
           {rsvpCode}
         </p>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+        <button
+          onClick={handleCopy}
+          className="mt-3 inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-600 hover:bg-gray-50 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-lg transition-colors border border-gray-200 dark:border-gray-500"
+        >
+          {copied ? (
+            <>
+              <Check className="h-4 w-4 text-green-500" />
+              Copied!
+            </>
+          ) : (
+            <>
+              <Copy className="h-4 w-4" />
+              Copy Code
+            </>
+          )}
+        </button>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">
           Write this on the invitation card
         </p>
       </div>
@@ -731,8 +835,9 @@ function getStepNumber(step: WizardStep): number {
     type: 1,
     address: 2,
     guests: 3,
-    settings: 4,
-    success: 4,
+    name: 4,
+    settings: 5,
+    success: 5,
   };
   return numbers[step];
 }
@@ -740,9 +845,10 @@ function getStepNumber(step: WizardStep): number {
 function getProgress(step: WizardStep): number {
   const progress: Record<WizardStep, number> = {
     type: 0,
-    address: 25,
-    guests: 50,
-    settings: 75,
+    address: 20,
+    guests: 40,
+    name: 60,
+    settings: 80,
     success: 100,
   };
   return progress[step];
